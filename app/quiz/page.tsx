@@ -1,0 +1,275 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Header from "@/components/Header";
+import { T } from "@/lib/i18n";
+import { QuizMode, useApp } from "@/lib/store";
+import { loadWords, speak, Word } from "@/lib/words";
+import { pinyinDistractors, sentenceTokens } from "@/lib/quiz";
+
+type Question = {
+  word: Word;
+  options: Word[];
+  pinyinOptions: string[];
+  tiles: string[];
+  target: string[];
+  punctuation: string;
+  sentence: string;
+  prompt: string;
+};
+const MODES: QuizMode[] = ["meaning", "pinyin", "listening", "sentence"];
+const MODE_DETAILS: Record<QuizMode, "meaningInstructions" | "pinyinInstructions" | "listeningInstructions" | "sentenceInstructions"> = {
+  meaning: "meaningInstructions",
+  pinyin: "pinyinInstructions",
+  listening: "listeningInstructions",
+  sentence: "sentenceInstructions",
+};
+const LANGUAGES = [["en", "English"], ["ar", "العربية"], ["fr", "Français"]] as const;
+const STARTER_SENTENCE = "我今天去学校。";
+const shuffle = <A,>(items: A[]) => {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+};
+
+function makeQuestion(word: Word, words: Word[], mode: QuizMode, sentence = "", prompt = ""): Question {
+  const options = mode === "sentence" ? [] : shuffle([word, ...shuffle(words.filter(item => item.id !== word.id)).slice(0, 3)]);
+  const pinyinOptions = mode === "pinyin"
+    ? shuffle([word.pinyin, ...pinyinDistractors(word.pinyin, words.map(item => item.pinyin))])
+    : [];
+  const tokenized = mode === "sentence" ? sentenceTokens(sentence, words.map(item => item.hanzi)) : { tokens: [], punctuation: "" };
+  return {
+    word, options, pinyinOptions, target: tokenized.tokens, tiles: shuffle(tokenized.tokens),
+    punctuation: tokenized.punctuation, sentence, prompt,
+  };
+}
+
+function makeQuestions(words: Word[], mode: QuizMode, lang: "en" | "ar" | "fr", useStarterSentence: boolean): Question[] {
+  if (mode === "sentence") {
+    const examples = words.filter(word => word.exampleZh && word.examples?.[lang]);
+    if (examples.length) {
+      return shuffle(examples).slice(0, 10).map(word => makeQuestion(
+        word, words, mode, word.exampleZh ?? "", word.examples?.[lang] ?? "",
+      ));
+    }
+    if (useStarterSentence) {
+      const school = words.find(word => word.hanzi === "学校");
+      return school ? [makeQuestion(school, words, mode, STARTER_SENTENCE)] : [];
+    }
+    return [];
+  }
+  return shuffle(words).slice(0, 10).map(word => makeQuestion(word, words, mode));
+}
+
+export default function Quiz() {
+  const { s, ready, answer, recordQuiz, syncError } = useApp();
+  const t = T[s.lang];
+  const [words, setWords] = useState<Word[]>([]);
+  const [mode, setMode] = useState<QuizMode | null>(null);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [selectedTiles, setSelectedTiles] = useState<number[]>([]);
+  const [submitted, setSubmitted] = useState(false);
+  const [answerCorrect, setAnswerCorrect] = useState<boolean | null>(null);
+  const [score, setScore] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [bestCombo, setBestCombo] = useState(0);
+  const [meaningLanguage, setMeaningLanguage] = useState<"en" | "ar" | "fr">(s.lang);
+  const [xpAtQuizStart, setXpAtQuizStart] = useState(s.xp);
+  const [complete, setComplete] = useState(false);
+  const [error, setError] = useState("");
+  const recorded = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    setError("");
+    loadWords(s.level).then(result => { if (active) setWords(result); })
+      .catch(reason => { if (active) setError(String(reason)); });
+    return () => { active = false; };
+  }, [s.level]);
+
+  const question = questions[index];
+  const sentenceWords = useMemo(() => words.filter(word => word.exampleZh && word.examples?.[s.lang]), [words, s.lang]);
+  const starterTerms = ["我", "今天", "去", "学校"];
+  const useStarterSentence = s.level === 1 && starterTerms.every(term => words.some(word => word.hanzi === term));
+
+  useEffect(() => { setMeaningLanguage(s.lang); }, [s.lang]);
+
+  useEffect(() => {
+    if (mode === "listening" && question) speak(question.word.hanzi);
+  }, [mode, index, question]);
+
+  useEffect(() => {
+    if (complete && mode && !recorded.current) {
+      recorded.current = true;
+      recordQuiz(mode, score, questions.length);
+    }
+  }, [complete, mode, score, questions.length, recordQuiz]);
+
+  const start = (selectedMode: QuizMode) => {
+    const nextQuestions = makeQuestions(words, selectedMode, s.lang, useStarterSentence);
+    if (nextQuestions.length < 1) return;
+    setMode(selectedMode);
+    setQuestions(nextQuestions);
+    setIndex(0);
+    setPicked(null);
+    setSelectedTiles([]);
+    setSubmitted(false);
+    setAnswerCorrect(null);
+    setScore(0);
+    setCombo(0);
+    setBestCombo(0);
+    setXpAtQuizStart(s.xp);
+    setComplete(false);
+    recorded.current = false;
+  };
+
+  const submit = () => {
+    if (!question || submitted) return;
+    let correct: boolean;
+    if (mode === "sentence") {
+      const assembled = selectedTiles.map(tileIndex => question.tiles[tileIndex]).join("") + question.punctuation;
+      correct = assembled === question.sentence;
+    } else if (mode === "pinyin") {
+      correct = picked !== null && question.pinyinOptions[picked] === question.word.pinyin;
+    } else {
+      correct = picked !== null && question.options[picked]?.id === question.word.id;
+    }
+    setSubmitted(true);
+    setAnswerCorrect(correct);
+    if (correct) {
+      setScore(value => value + 1);
+      setCombo(value => {
+        const next = value + 1;
+        setBestCombo(best => Math.max(best, next));
+        return next;
+      });
+    } else {
+      setCombo(0);
+    }
+    answer(question.word.id, correct);
+  };
+
+  const advance = () => {
+    if (index + 1 >= questions.length) {
+      setComplete(true);
+      return;
+    }
+    setIndex(value => value + 1);
+    setPicked(null);
+    setSelectedTiles([]);
+    setSubmitted(false);
+    setAnswerCorrect(null);
+  };
+
+  const toggleTile = (tileIndex: number) => {
+    if (submitted) return;
+    setSelectedTiles(current => current.includes(tileIndex)
+      ? current.filter(index => index !== tileIndex)
+      : [...current, tileIndex]);
+  };
+  const choices = question && mode === "pinyin" ? question.pinyinOptions
+    : question?.options.map(option => mode === "listening" ? option.hanzi : option.tr[meaningLanguage]) ?? [];
+  const hasStarterSentence = useStarterSentence || sentenceWords.length > 0;
+
+  if (!ready) return <main className="loading-screen" aria-live="polite">…</main>;
+  return (
+    <>
+      <Header s={s} />
+      <main className="page-shell quiz-page">
+        <section className="page-intro compact-intro">
+          <p className="eyebrow">{t.quiz} · HSK {s.level}</p>
+          <h1>{t.selectMode}</h1>
+          <p className="muted">{t.sub}</p>
+        </section>
+        {(syncError || error) && <p className="notice error-notice" role="status">{syncError || error}</p>}
+        {!words.length && !error ? <section className="panel empty-state"><h2>{t.empty}</h2><Link href="/journey">{t.journey}</Link></section>
+          : complete ? (
+            <section className="panel session-results">
+              <div className="success-orb" aria-hidden="true">✓</div>
+              <p className="eyebrow">{t.result}</p>
+              <h2>{t.score}: {score}/{questions.length}</h2>
+              <div className="result-stats">
+                <div><strong>{questions.length ? Math.round(score / questions.length * 100) : 0}%</strong><span>{t.accuracy}</span></div>
+                <div><strong>{questions.length}</strong><span>{t.question}</span></div>
+                <div><strong>+{Math.max(0, s.xp - xpAtQuizStart)}</strong><span>{t.xp}</span></div>
+                <div><strong>{bestCombo}</strong><span>{t.combo}</span></div>
+              </div>
+              <div className="hero-actions">
+                <button className="btn on" onClick={() => mode && start(mode)}>{t.retry}</button>
+                <button className="btn" onClick={() => setMode(null)}>{t.selectMode}</button>
+              </div>
+            </section>
+          ) : !mode ? (
+            <div className="mode-grid">
+              {MODES.map(item => {
+                const disabled = item === "sentence" ? !hasStarterSentence : words.length < 4;
+                return <button className={`mode-card ${disabled ? "mode-disabled" : ""}`} key={item} disabled={disabled}
+                  onClick={() => start(item)}>
+                  <span className="mode-icon">{item === "meaning" ? "文" : item === "pinyin" ? "拼" : item === "listening" ? "♫" : "↕"}</span>
+                  <strong>{t[item]}</strong>
+                  <small>{item === "sentence" && disabled ? t.sentenceUnavailable : t[MODE_DETAILS[item]]}</small>
+                  {!disabled && <span className="mode-arrow" aria-hidden="true">→</span>}
+                </button>;
+              })}
+            </div>
+          ) : question ? (
+            <section className="quiz-session">
+              <div className="quiz-session-top">
+                <button className="text-button" onClick={() => setMode(null)}>← {t.selectMode}</button>
+                <span>{t.question} {index + 1} / {questions.length}</span>
+              </div>
+              <div className="progress-track"><i style={{ width: `${index / questions.length * 100}%` }} /></div>
+              <article className="panel question-panel">
+                <p className="eyebrow">{t[mode]}</p>
+                <p className="mode-instructions">{t[MODE_DETAILS[mode]]}</p>
+                {mode === "meaning" && <label className="quiz-language-select">
+                  <span>{t.meaningLanguage}</span>
+                  <select value={meaningLanguage} onChange={event => setMeaningLanguage(event.target.value as "en" | "ar" | "fr")}>
+                    {LANGUAGES.map(([value, name]) => <option value={value} key={value}>{name}</option>)}
+                  </select>
+                </label>}
+                {combo > 1 && <span className="combo-counter">🔥 {combo} · {t.combo}</span>}
+                {mode === "listening" ? <button className="audio-prompt" onClick={() => speak(question.word.hanzi)} aria-label={t.listenAgain}>♫ <span>{t.listenAgain}</span></button>
+                  : mode === "sentence" ? <>
+                    <p className="sentence-prompt">{question.prompt || t.sentenceInstructions}</p>
+                  </> : <p className="quiz-hanzi" lang="zh">{question.word.hanzi}</p>}
+
+                {mode !== "sentence" ? <div className="answer-options" role="group" aria-label={t.selectMode}>
+                  {choices.map((choice, choiceIndex) => {
+                    const isCorrect = mode === "pinyin" ? choice === question.word.pinyin
+                      : question.options[choiceIndex]?.id === question.word.id;
+                    return <button key={`${choice}-${choiceIndex}`} aria-pressed={picked === choiceIndex}
+                      className={`${picked === choiceIndex ? "option-picked" : ""} ${submitted && isCorrect ? "option-correct" : ""} ${submitted && picked === choiceIndex && !answerCorrect ? "option-incorrect" : ""}`}
+                      onClick={() => !submitted && setPicked(choiceIndex)} disabled={submitted}>{choice}</button>;
+                  })}
+                </div> : <div className="sentence-builder">
+                  <div className="sentence-answer" aria-label={t.sentence}>
+                    {selectedTiles.map(tileIndex => <button key={tileIndex} disabled={submitted} onClick={() => toggleTile(tileIndex)}>{question.tiles[tileIndex]}</button>)}
+                    {!selectedTiles.length && <span className="muted">{t.sentenceInstructions}</span>}
+                    {question.punctuation && <span className="sentence-punctuation">{question.punctuation}</span>}
+                  </div>
+                  <div className="sentence-tiles">
+                    {question.tiles.map((tile, tileIndex) => <button key={`${tile}-${tileIndex}`} disabled={submitted || selectedTiles.includes(tileIndex)}
+                      onClick={() => toggleTile(tileIndex)}>{tile}</button>)}
+                  </div>
+                </div>}
+                {submitted && <p className={answerCorrect ? "feedback-success" : "feedback-error"} role="status">
+                  {answerCorrect ? t.correct : `${t.incorrect} · ${mode === "sentence" ? question.sentence : mode === "pinyin" ? question.word.pinyin : `${question.word.hanzi} — ${question.word.tr[meaningLanguage]}`}`}
+                </p>}
+                <div className="question-actions">
+                  {!submitted ? <button className="btn on" disabled={mode === "sentence" ? selectedTiles.length === 0 : picked === null} onClick={submit}>{t.submit}</button>
+                    : <button className="btn on" onClick={advance}>{index + 1 === questions.length ? t.finish : t.next}</button>}
+                </div>
+              </article>
+              <p className="score-line">{t.score}: {score}</p>
+            </section>
+          ) : <p className="notice">{t.need}</p>}
+      </main>
+    </>
+  );
+}
