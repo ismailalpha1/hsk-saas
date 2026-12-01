@@ -136,7 +136,7 @@ export default function DailySession() {
         </section>
         <div className="session-footer">
           <p>{t.mission}: <strong>{s.daily.missionClaimed ? t.stepComplete : t.missionProgress.replace("{count}", String(s.daily.reviews))}</strong></p>
-          <Link className="text-button" href="/">{t.dashboard} →</Link>
+          <Link className="text-button" href="/dashboard">{t.dashboard} →</Link>
         </div>
       </main>
     </>

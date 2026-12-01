@@ -60,11 +60,11 @@ export default function Login() {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: `${window.location.origin}/` },
+          options: { emailRedirectTo: `${window.location.origin}/dashboard` },
         });
         if (error) throw error;
         if (data.session) {
-          window.location.assign("/");
+          window.location.assign("/dashboard");
           return;
         }
         setMessage(t.registrationCheckEmail);
@@ -75,7 +75,7 @@ export default function Login() {
         });
         if (error) throw error;
         if (!data.session) throw new Error(t.signInError);
-        window.location.assign("/");
+        window.location.assign("/dashboard");
       }
     } catch (error) {
       setFailed(true);
@@ -97,7 +97,7 @@ export default function Login() {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/` },
+        options: { redirectTo: `${window.location.origin}/dashboard` },
       });
       if (error) throw error;
     } catch (error) {
@@ -138,7 +138,7 @@ export default function Login() {
             <h1>{t.welcomeBack}</h1>
             <p className="muted">{t.signedInAs} <strong>{signedInEmail}</strong></p>
             <div className="auth-actions">
-              <button className="btn on" onClick={() => router.push("/")}>{t.dashboard}</button>
+              <button className="btn on" onClick={() => router.push("/dashboard")}>{t.dashboard}</button>
               <button className="btn" onClick={() => void signOut()} disabled={busy}>{busy ? "…" : t.signOut}</button>
             </div>
           </> : <>

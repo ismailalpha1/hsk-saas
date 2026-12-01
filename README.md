@@ -12,15 +12,59 @@ The dashboard links to a guided 5-, 15-, or 30-minute session with due reviews, 
 
 Word review progress and quiz results sync to Supabase for signed-in users. The dashboard's activity history, lifetime XP, and study time remain browser-local; the social league has its own server-recorded weekly score and streak.
 
-First-time visitors choose an available HSK starting level and interface language, then can begin a short vocabulary lesson immediately. The course path groups existing vocabulary into versioned 10-word lessons and 4-lesson units. Unit checks are generated from the unit's existing vocabulary; no dialogue or assessment text is fabricated. Change `COURSE_MAP.version` in `data/course-map.ts` when changing the word order or grouping so prior lesson completion remains associated with the previous course version.
+The public homepage at `/` introduces Xuevia, its learning roadmap, current plan direction, and contact email. The authenticated learning dashboard is at `/dashboard`; sign-in, Google OAuth, and email confirmation return there. First-time visitors choose an available HSK starting level and interface language, then can begin a short vocabulary lesson immediately. The course path groups existing vocabulary into versioned 10-word lessons and 4-lesson units. Unit checks are generated from the unit's existing vocabulary. Nine localized starter dialogues are available at `/dialogues`; they include Chinese, pinyin, English/French/Arabic translations, key vocabulary, comprehension questions, and sentence-building prompts. Change `COURSE_MAP.version` in `data/course-map.ts` when changing the word order or grouping so prior lesson completion remains associated with the previous course version.
+
+Word audio currently uses browser speech synthesis when no recorded audio URL exists. There is no Vapi/OpenAI conversation integration or microphone-based pronunciation assessment in this repository.
 
 ## Enable accounts + cloud progress
 1. Run `supabase/schema.sql` in the Supabase SQL editor. For an existing installation, run `supabase/phase1.sql` to add review statistics and personal vocabulary.
 2. Run `supabase/social.sql` after the base schema. It adds opt-in username discovery, friend requests, private weekly leagues, and server-recorded review/quiz XP.
 3. Run `supabase/learning.sql` after the base schema and social migration. It adds per-user learning settings, lesson completion, and an idempotent review RPC.
-4. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`. Enable Email auth in Supabase; enable Google under Authentication → Providers and configure its OAuth client credentials and redirect URL.
-5. Add your local and deployed app URLs to Supabase Authentication → URL Configuration (Site URL and Redirect URLs) so OAuth and email confirmation can return to the app.
-6. Run `npm run seed` to load `data/words.json` into the database.
+4. Run `supabase/entitlements.sql` after the base schema to add server-verified feature checks and trusted per-user premium grants.
+5. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`. Enable Email auth in Supabase; enable Google under Authentication → Providers and configure its OAuth client credentials and redirect URL.
+6. Set the Supabase Site URL to your app origin and add each app origin plus its `/dashboard` callback URL to Authentication → URL Configuration → Redirect URLs. OAuth and email confirmation use `/dashboard`.
+7. Run `npm run seed` to load `data/words.json` into the database.
+
+## Email marketing (provider undecided)
+
+The public homepage has a Starter Pack request form at `/`. The request is stored separately from optional marketing consent: requesting the pack does not subscribe the person to marketing. A registrant's account/security mail continues to use Supabase Auth and is not sent through marketing subscriptions.
+
+The provider-independent data model and server endpoints are in `supabase/email-marketing.sql`, `lib/server/email-marketing.ts`, and `app/api/marketing/`. Apply the SQL migration before enabling lead capture. It creates private lead, consent-audit, subscription, rate-limit, outbox, and normalized provider-event tables; client roles have no access. The auth-user trigger cancels queued nurture jobs for a matching lead and queues a sequence-exit command. Marketing sends are re-checked against active consent and registration immediately before dispatch. A future adapter can be added under `lib/server/` and registered through `lib/server/email-marketing-provider-registry.ts`, without changing the signup or lead-capture UI.
+
+No email provider or provider credentials are configured. Until an adapter is selected and registered, the outbox intentionally remains queued; the dispatch and webhook endpoints return an explicit configuration error rather than reporting delivery. The Starter Pack URL has not yet been supplied, so its transactional email cannot be dispatched either.
+
+### Configuration required before delivery
+
+Already used by the app:
+
+- `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for server-only access to the private marketing tables. Never expose the service-role key to browser code.
+
+After choosing a provider, configure these on the server/host (not in client code or committed files):
+
+- `XUEVIA_EMAIL_PROVIDER`: registered adapter identifier.
+- The provider's server API key/secret; its variable name and scopes depend on the provider selected. Use separate credentials for production and test environments.
+- A verified sender identity/domain and DNS authentication records (SPF, DKIM, and DMARC), plus approved From and Reply-To addresses.
+- Provider template identifiers/content for the requested Starter Pack and each localized nurture message. No email copy, cadence, or provider template IDs have been invented here.
+- A webhook signing secret and HTTPS webhook URL at `/api/marketing/webhook`, configured for delivery, click, bounce, and unsubscribe events. The adapter must verify signatures against the raw body before normalizing events.
+
+App-side server configuration:
+
+- `XUEVIA_MARKETING_CAPTURE_ENABLED=true`: explicit production enable switch. Leave unset/false until the migration is applied, the Starter Pack and provider are configured, and the privacy/retention requirements are finalized.
+- `XUEVIA_APP_URL`: canonical HTTPS app origin used for unsubscribe links.
+- `XUEVIA_STARTER_PACK_URL`: the public URL of the user-supplied Starter Pack resource.
+- `XUEVIA_UNSUBSCRIBE_SECRET`: high-entropy server-only secret used to create opaque unsubscribe tokens; only token hashes are persisted.
+- `XUEVIA_MARKETING_RATE_LIMIT_SECRET`: high-entropy secret used to HMAC rate-limit buckets; raw requester IP addresses are not stored.
+- `XUEVIA_MARKETING_CRON_SECRET`: high-entropy bearer secret for trusted scheduled calls to `/api/marketing/dispatch` and `/api/marketing/nurture`.
+- A hosting scheduler to call the dispatch endpoint, with a cadence chosen to meet the eventual campaign's delivery expectations.
+
+The future adapter contract separates transactional `sendTransactional` from consent-gated `sendMarketing`, and includes contact tags, unsubscribe, sequence exit, event verification, and event normalization. The trusted nurture endpoint accepts per-sequence template keys and delay minutes; no nurture series is scheduled until consent, content, and timing are explicitly configured. The unsubscribe page requires a deliberate POST, so link scanners following a URL do not silently unsubscribe someone. Increment the stored consent-policy version whenever the opt-in wording or policy changes. Review the applicable privacy policy, lawful basis, retention/deletion period, and regional marketing requirements before production use.
+
+## Feature entitlements
+`supabase/entitlements.sql` defines stable feature keys and the `has_feature_access` database function. Core HSK 1–3 learning, vocabulary, essential exercises, and progress are always allowed. HSK 4–5, advanced conversations, and premium tools require an unexpired row in `user_feature_entitlements`; only a trusted Supabase administrator or server-side service role should create those grants. The `GET /api/entitlements?feature=...` endpoint validates the Supabase bearer token and asks the database for the decision. Do not treat a frontend visibility check as authorization: protected content/API routes must call the same database check before returning protected data. No prices, payment provider, or premium restrictions are active.
+
+The current vocabulary bundle and public `words`/`word_translations` tables remain readable; they are not yet a protected premium-content source. Move any content that is eventually designated premium behind an authorized server/data path before activating an HSK paywall. HSK 4 remains available as it is today.
+
+The shared design tokens live in `app/globals.css` and follow the Xuevia palette, with light/dark system preference support and a saved theme toggle. Font stacks name Plus Jakarta Sans, Inter, Noto Sans SC, and Noto Sans Arabic, with system fallbacks; font files are not currently bundled.
 
 Social profiles and friend discovery start private. Users must opt in to exact-username discovery and separately opt in to the friends-only weekly league. Weekly league scores are generated from review and quiz events recorded after `social.sql` is applied; historical local XP is not imported. The dashboard's lifetime XP remains browser-local, while the social page shows server-recorded weekly XP and streak. The social page also supports 1v1 friend quizzes and invite-code-only study groups with shared review challenges.
 
@@ -35,5 +79,5 @@ The current dataset contains 300 HSK 1, 150 HSK 2, 287 HSK 3, and 500 HSK 4 word
 
 ## Structure
 - `lib/words.ts` vocabulary loader (bundled JSON when Supabase is not configured; database errors are surfaced) · `lib/srs.ts` review scheduling · `lib/store.ts` state + sync · `lib/i18n.ts` UI strings
-- `app/` pages: dashboard/onboarding, daily session, statistics, social, learning path, vocabulary, flashcards, quizzes, login · `supabase/learning.sql` user learning data + RLS
+- `app/` pages: dashboard/onboarding, daily session, statistics, social, learning path, vocabulary, flashcards, quizzes, login, and the entitlement check API · `supabase/learning.sql` user learning data + RLS · `supabase/entitlements.sql` feature checks
 - New quiz mode = add a case in `app/quiz/page.tsx`. New language = add a column in `word_translations` and a block in `i18n.ts`.

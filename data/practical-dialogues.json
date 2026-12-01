@@ -1,0 +1,566 @@
+[
+  {
+    "id": "buying-groceries",
+    "level": 1,
+    "title": { "en": "Buying groceries", "fr": "Acheter des provisions", "ar": "شراء الاحتياجات" },
+    "situation": { "en": "At a neighborhood shop", "fr": "Dans une petite épicerie", "ar": "في متجر الحي" },
+    "context": {
+      "en": "A customer buys apples and milk and asks for the total.",
+      "fr": "Une cliente achète des pommes et du lait, puis demande le total.",
+      "ar": "يشتري زبون التفاح والحليب ثم يسأل عن المبلغ الإجمالي."
+    },
+    "speakers": {
+      "clerk": { "zh": "店员", "en": "Shop assistant", "fr": "Vendeur", "ar": "موظف المتجر" },
+      "customer": { "zh": "顾客", "en": "Customer", "fr": "Cliente", "ar": "الزبون" }
+    },
+    "lines": [
+      {
+        "speaker": "clerk",
+        "zh": "你好！您要买什么？",
+        "pinyin": "Nǐ hǎo! Nín yào mǎi shénme?",
+        "translations": { "en": "Hello! What would you like to buy?", "fr": "Bonjour ! Qu'est-ce que vous voulez acheter ?", "ar": "مرحبًا! ماذا تريد أن تشتري؟" }
+      },
+      {
+        "speaker": "customer",
+        "zh": "我要苹果和牛奶。",
+        "pinyin": "Wǒ yào píngguǒ hé niúnǎi.",
+        "translations": { "en": "I'd like apples and milk.", "fr": "Je voudrais des pommes et du lait.", "ar": "أريد التفاح والحليب." }
+      },
+      {
+        "speaker": "clerk",
+        "zh": "苹果十块，牛奶六块。",
+        "pinyin": "Píngguǒ shí kuài, niúnǎi liù kuài.",
+        "translations": { "en": "The apples are ten yuan, and the milk is six yuan.", "fr": "Les pommes coûtent dix yuans et le lait six yuans.", "ar": "ثمن التفاح عشرة يوانات، والحليب ستة يوانات." }
+      },
+      {
+        "speaker": "customer",
+        "zh": "好的，一共多少钱？",
+        "pinyin": "Hǎo de, yígòng duōshao qián?",
+        "translations": { "en": "All right. How much is it altogether?", "fr": "D'accord. Combien cela fait-il en tout ?", "ar": "حسنًا، كم المبلغ الإجمالي؟" }
+      },
+      {
+        "speaker": "clerk",
+        "zh": "一共十六块。",
+        "pinyin": "Yígòng shíliù kuài.",
+        "translations": { "en": "Sixteen yuan altogether.", "fr": "Seize yuans en tout.", "ar": "المجموع ستة عشر يوانًا." }
+      }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "苹果", "pinyin": "píngguǒ", "translations": { "en": "apple", "fr": "pomme", "ar": "تفاح" } },
+      { "hanzi": "牛奶", "pinyin": "niúnǎi", "translations": { "en": "milk", "fr": "lait", "ar": "حليب" } },
+      { "hanzi": "买", "pinyin": "mǎi", "translations": { "en": "to buy", "fr": "acheter", "ar": "يشتري" } },
+      { "hanzi": "钱", "pinyin": "qián", "translations": { "en": "money", "fr": "argent", "ar": "مال" } }
+    ],
+    "comprehension": {
+      "question": { "en": "How much is the milk?", "fr": "Combien coûte le lait ?", "ar": "كم ثمن الحليب؟" },
+      "choices": [
+        { "translations": { "en": "Six yuan", "fr": "Six yuans", "ar": "ستة يوانات" }, "correct": true },
+        { "translations": { "en": "Ten yuan", "fr": "Dix yuans", "ar": "عشرة يوانات" }, "correct": false },
+        { "translations": { "en": "Sixteen yuan", "fr": "Seize yuans", "ar": "ستة عشر يوانًا" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “I want to buy apples.”", "fr": "Construisez : « Je veux acheter des pommes. »", "ar": "رتّب الكلمات لتكوين: «أريد شراء التفاح»." },
+      "tokens": ["我", "要", "买", "苹果", "。"],
+      "answerZh": "我要买苹果。",
+      "pinyin": "Wǒ yào mǎi píngguǒ.",
+      "translations": { "en": "I want to buy apples.", "fr": "Je veux acheter des pommes.", "ar": "أريد شراء التفاح." }
+    }
+  },
+  {
+    "id": "ordering-food-and-drinks",
+    "level": 1,
+    "title": { "en": "Ordering food and drinks", "fr": "Commander à manger et à boire", "ar": "طلب الطعام والشراب" },
+    "situation": { "en": "At a small restaurant", "fr": "Dans un petit restaurant", "ar": "في مطعم صغير" },
+    "context": {
+      "en": "A guest orders rice, an egg, and tea.",
+      "fr": "Une personne commande du riz, un œuf et du thé.",
+      "ar": "يطلب زبون الأرز وبيضة وشايًا."
+    },
+    "speakers": {
+      "server": { "zh": "服务员", "en": "Server", "fr": "Serveur", "ar": "النادل" },
+      "guest": { "zh": "客人", "en": "Guest", "fr": "Client", "ar": "الزبون" }
+    },
+    "lines": [
+      {
+        "speaker": "server",
+        "zh": "您好，您要吃什么？",
+        "pinyin": "Nín hǎo, nín yào chī shénme?",
+        "translations": { "en": "Hello. What would you like to eat?", "fr": "Bonjour. Qu'est-ce que vous voulez manger ?", "ar": "مرحبًا، ماذا تريد أن تأكل؟" }
+      },
+      {
+        "speaker": "guest",
+        "zh": "我要米饭和鸡蛋。",
+        "pinyin": "Wǒ yào mǐfàn hé jīdàn.",
+        "translations": { "en": "I'd like rice and an egg.", "fr": "Je voudrais du riz et un œuf.", "ar": "أريد أرزًا وبيضة." }
+      },
+      {
+        "speaker": "server",
+        "zh": "您要喝什么？",
+        "pinyin": "Nín yào hē shénme?",
+        "translations": { "en": "What would you like to drink?", "fr": "Qu'est-ce que vous voulez boire ?", "ar": "ماذا تريد أن تشرب؟" }
+      },
+      {
+        "speaker": "guest",
+        "zh": "我要一杯茶，谢谢。",
+        "pinyin": "Wǒ yào yì bēi chá, xièxie.",
+        "translations": { "en": "I'd like a cup of tea, thank you.", "fr": "Je voudrais une tasse de thé, merci.", "ar": "أريد كوبًا من الشاي، شكرًا." }
+      }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "米饭", "pinyin": "mǐfàn", "translations": { "en": "cooked rice", "fr": "riz cuit", "ar": "أرز مطبوخ" } },
+      { "hanzi": "鸡蛋", "pinyin": "jīdàn", "translations": { "en": "egg", "fr": "œuf", "ar": "بيضة" } },
+      { "hanzi": "喝", "pinyin": "hē", "translations": { "en": "to drink", "fr": "boire", "ar": "يشرب" } },
+      { "hanzi": "茶", "pinyin": "chá", "translations": { "en": "tea", "fr": "thé", "ar": "شاي" } }
+    ],
+    "comprehension": {
+      "question": { "en": "What does the guest want to drink?", "fr": "Que veut boire le client ?", "ar": "ماذا يريد الزبون أن يشرب؟" },
+      "choices": [
+        { "translations": { "en": "Tea", "fr": "Du thé", "ar": "الشاي" }, "correct": true },
+        { "translations": { "en": "Milk", "fr": "Du lait", "ar": "الحليب" }, "correct": false },
+        { "translations": { "en": "Water", "fr": "De l'eau", "ar": "الماء" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “I want to drink tea.”", "fr": "Construisez : « Je veux boire du thé. »", "ar": "رتّب الكلمات لتكوين: «أريد أن أشرب الشاي»." },
+      "tokens": ["我", "要", "喝", "茶", "。"],
+      "answerZh": "我要喝茶。",
+      "pinyin": "Wǒ yào hē chá.",
+      "translations": { "en": "I want to drink tea.", "fr": "Je veux boire du thé.", "ar": "أريد أن أشرب الشاي." }
+    }
+  },
+  {
+    "id": "supermarket-directions",
+    "level": 2,
+    "title": { "en": "Finding items in a supermarket", "fr": "Trouver des produits au supermarché", "ar": "العثور على المنتجات في السوبرماركت" },
+    "situation": { "en": "Looking for fruit and milk", "fr": "Chercher des fruits et du lait", "ar": "البحث عن الفاكهة والحليب" },
+    "context": {
+      "en": "A shopper asks where the fruit and milk are.",
+      "fr": "Une cliente demande où se trouvent les fruits et le lait.",
+      "ar": "يسأل زبون عن مكان الفاكهة والحليب."
+    },
+    "speakers": {
+      "shopper": { "zh": "顾客", "en": "Shopper", "fr": "Cliente", "ar": "الزبون" },
+      "clerk": { "zh": "店员", "en": "Shop assistant", "fr": "Vendeur", "ar": "موظف المتجر" }
+    },
+    "lines": [
+      {
+        "speaker": "shopper",
+        "zh": "请问，水果在哪儿？",
+        "pinyin": "Qǐngwèn, shuǐguǒ zài nǎr?",
+        "translations": { "en": "Excuse me, where is the fruit?", "fr": "Excusez-moi, où sont les fruits ?", "ar": "لو سمحت، أين الفاكهة؟" }
+      },
+      {
+        "speaker": "clerk",
+        "zh": "在那边。苹果在左边。",
+        "pinyin": "Zài nàbiān. Píngguǒ zài zuǒbian.",
+        "translations": { "en": "Over there. The apples are on the left.", "fr": "Là-bas. Les pommes sont à gauche.", "ar": "هناك. التفاح على اليسار." }
+      },
+      {
+        "speaker": "shopper",
+        "zh": "牛奶也在那边吗？",
+        "pinyin": "Niúnǎi yě zài nàbiān ma?",
+        "translations": { "en": "Is the milk over there too?", "fr": "Le lait est là-bas aussi ?", "ar": "هل الحليب هناك أيضًا؟" }
+      },
+      {
+        "speaker": "clerk",
+        "zh": "不，牛奶在右边。",
+        "pinyin": "Bù, niúnǎi zài yòubian.",
+        "translations": { "en": "No, the milk is on the right.", "fr": "Non, le lait est à droite.", "ar": "لا، الحليب على اليمين." }
+      }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "水果", "pinyin": "shuǐguǒ", "translations": { "en": "fruit", "fr": "fruit", "ar": "فاكهة" } },
+      { "hanzi": "那边", "pinyin": "nàbiān", "translations": { "en": "over there", "fr": "là-bas", "ar": "هناك" } },
+      { "hanzi": "左边", "pinyin": "zuǒbian", "translations": { "en": "left side", "fr": "côté gauche", "ar": "الجهة اليسرى" } },
+      { "hanzi": "右边", "pinyin": "yòubian", "translations": { "en": "right side", "fr": "côté droit", "ar": "الجهة اليمنى" } }
+    ],
+    "comprehension": {
+      "question": { "en": "Where are the apples?", "fr": "Où sont les pommes ?", "ar": "أين التفاح؟" },
+      "choices": [
+        { "translations": { "en": "On the left", "fr": "À gauche", "ar": "على اليسار" }, "correct": true },
+        { "translations": { "en": "On the right", "fr": "À droite", "ar": "على اليمين" }, "correct": false },
+        { "translations": { "en": "At the entrance", "fr": "À l'entrée", "ar": "عند المدخل" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “The apples are on the left.”", "fr": "Construisez : « Les pommes sont à gauche. »", "ar": "رتّب الكلمات لتكوين: «التفاح على اليسار»." },
+      "tokens": ["苹果", "在", "左边", "。"],
+      "answerZh": "苹果在左边。",
+      "pinyin": "Píngguǒ zài zuǒbian.",
+      "translations": { "en": "The apples are on the left.", "fr": "Les pommes sont à gauche.", "ar": "التفاح على اليسار." }
+    }
+  },
+  {
+    "id": "asking-directions",
+    "level": 3,
+    "title": { "en": "Asking for directions", "fr": "Demander son chemin", "ar": "السؤال عن الاتجاهات" },
+    "situation": { "en": "Finding the university", "fr": "Trouver l'université", "ar": "البحث عن الجامعة" },
+    "context": {
+      "en": "A student asks a passerby how to get to the university.",
+      "fr": "Une étudiante demande à un passant comment aller à l'université.",
+      "ar": "تسأل طالبة أحد المارة عن طريق الجامعة."
+    },
+    "speakers": {
+      "student": { "zh": "学生", "en": "Student", "fr": "Étudiante", "ar": "الطالبة" },
+      "passerby": { "zh": "路人", "en": "Passerby", "fr": "Passant", "ar": "أحد المارة" }
+    },
+    "lines": [
+      {
+        "speaker": "student",
+        "zh": "请问，大学在哪儿？",
+        "pinyin": "Qǐngwèn, dàxué zài nǎr?",
+        "translations": { "en": "Excuse me, where is the university?", "fr": "Excusez-moi, où se trouve l'université ?", "ar": "لو سمحت، أين الجامعة؟" }
+      },
+      {
+        "speaker": "passerby",
+        "zh": "请向右边走。",
+        "pinyin": "Qǐng xiàng yòubian zǒu.",
+        "translations": { "en": "Please walk toward the right.", "fr": "Allez vers la droite, s'il vous plaît.", "ar": "من فضلك، اتجه نحو اليمين." }
+      },
+      {
+        "speaker": "student",
+        "zh": "远吗？",
+        "pinyin": "Yuǎn ma?",
+        "translations": { "en": "Is it far?", "fr": "Est-ce loin ?", "ar": "هل هي بعيدة؟" }
+      },
+      {
+        "speaker": "passerby",
+        "zh": "不远。",
+        "pinyin": "Bù yuǎn.",
+        "translations": { "en": "It isn't far.", "fr": "Ce n'est pas loin.", "ar": "ليست بعيدة." }
+      }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "大学", "pinyin": "dàxué", "translations": { "en": "university", "fr": "université", "ar": "جامعة" } },
+      { "hanzi": "哪儿", "pinyin": "nǎr", "translations": { "en": "where", "fr": "où", "ar": "أين" } },
+      { "hanzi": "向", "pinyin": "xiàng", "translations": { "en": "toward", "fr": "vers", "ar": "نحو" } },
+      { "hanzi": "右边", "pinyin": "yòubian", "translations": { "en": "right side", "fr": "côté droit", "ar": "الجهة اليمنى" } }
+    ],
+    "comprehension": {
+      "question": { "en": "Which direction should the student walk?", "fr": "Dans quelle direction l'étudiante doit-elle marcher ?", "ar": "في أي اتجاه ينبغي للطالبة أن تمشي؟" },
+      "choices": [
+        { "translations": { "en": "Toward the right", "fr": "Vers la droite", "ar": "نحو اليمين" }, "correct": true },
+        { "translations": { "en": "Toward the left", "fr": "Vers la gauche", "ar": "نحو اليسار" }, "correct": false },
+        { "translations": { "en": "Straight ahead", "fr": "Tout droit", "ar": "إلى الأمام" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “The university is on the right.”", "fr": "Construisez : « L'université est à droite. »", "ar": "رتّب الكلمات لتكوين: «الجامعة على اليمين»." },
+      "tokens": ["大学", "在", "右边", "。"],
+      "answerZh": "大学在右边。",
+      "pinyin": "Dàxué zài yòubian.",
+      "translations": { "en": "The university is on the right.", "fr": "L'université est à droite.", "ar": "الجامعة على اليمين." }
+    }
+  },
+  {
+    "id": "introducing-yourself",
+    "level": 1,
+    "title": { "en": "Introducing yourself", "fr": "Se présenter", "ar": "التعريف بالنفس" },
+    "situation": { "en": "Meeting a classmate", "fr": "Rencontrer un camarade de classe", "ar": "التعرّف على زميل دراسة" },
+    "context": {
+      "en": "Two students exchange their names and talk about what they study.",
+      "fr": "Deux étudiants échangent leurs noms et parlent de leurs études.",
+      "ar": "يتبادل طالبان اسميهما ويتحدثان عما يدرسانه."
+    },
+    "speakers": {
+      "anna": { "zh": "安娜", "en": "Anna", "fr": "Anna", "ar": "آنا" },
+      "david": { "zh": "大卫", "en": "David", "fr": "David", "ar": "ديفيد" }
+    },
+    "lines": [
+      {
+        "speaker": "anna",
+        "zh": "你好，我叫安娜。你叫什么名字？",
+        "pinyin": "Nǐ hǎo, wǒ jiào Ānnà. Nǐ jiào shénme míngzi?",
+        "translations": { "en": "Hello, I'm Anna. What's your name?", "fr": "Bonjour, je m'appelle Anna. Comment t'appelles-tu ?", "ar": "مرحبًا، اسمي آنا. ما اسمك؟" }
+      },
+      {
+        "speaker": "david",
+        "zh": "我叫大卫。我是学生。",
+        "pinyin": "Wǒ jiào Dàwèi. Wǒ shì xuéshēng.",
+        "translations": { "en": "I'm David. I'm a student.", "fr": "Je m'appelle David. Je suis étudiant.", "ar": "اسمي ديفيد. أنا طالب." }
+      },
+      {
+        "speaker": "anna",
+        "zh": "你学汉语吗？",
+        "pinyin": "Nǐ xué Hànyǔ ma?",
+        "translations": { "en": "Are you studying Chinese?", "fr": "Tu étudies le chinois ?", "ar": "هل تدرس اللغة الصينية؟" }
+      },
+      {
+        "speaker": "david",
+        "zh": "是，我在大学学习汉语。",
+        "pinyin": "Shì, wǒ zài dàxué xuéxí Hànyǔ.",
+        "translations": { "en": "Yes, I study Chinese at the university.", "fr": "Oui, j'étudie le chinois à l'université.", "ar": "نعم، أدرس اللغة الصينية في الجامعة." }
+      }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "名字", "pinyin": "míngzi", "translations": { "en": "name", "fr": "nom", "ar": "اسم" } },
+      { "hanzi": "学生", "pinyin": "xuéshēng", "translations": { "en": "student", "fr": "étudiant", "ar": "طالب" } },
+      { "hanzi": "大学", "pinyin": "dàxué", "translations": { "en": "university", "fr": "université", "ar": "جامعة" } },
+      { "hanzi": "汉语", "pinyin": "Hànyǔ", "translations": { "en": "Chinese language", "fr": "langue chinoise", "ar": "اللغة الصينية" } }
+    ],
+    "comprehension": {
+      "question": { "en": "What does David study?", "fr": "Qu'est-ce que David étudie ?", "ar": "ماذا يدرس ديفيد؟" },
+      "choices": [
+        { "translations": { "en": "Chinese", "fr": "Le chinois", "ar": "اللغة الصينية" }, "correct": true },
+        { "translations": { "en": "French", "fr": "Le français", "ar": "اللغة الفرنسية" }, "correct": false },
+        { "translations": { "en": "English", "fr": "L'anglais", "ar": "اللغة الإنجليزية" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “My name is Anna.”", "fr": "Construisez : « Je m'appelle Anna. »", "ar": "رتّب الكلمات لتكوين: «اسمي آنا»." },
+      "tokens": ["我", "叫", "安娜", "。"],
+      "answerZh": "我叫安娜。",
+      "pinyin": "Wǒ jiào Ānnà.",
+      "translations": { "en": "My name is Anna.", "fr": "Je m'appelle Anna.", "ar": "اسمي آنا." }
+    }
+  },
+  {
+    "id": "meeting-a-friend",
+    "level": 3,
+    "title": { "en": "Making plans with a friend", "fr": "Organiser une sortie avec un ami", "ar": "التخطيط لنزهة مع صديق" },
+    "situation": { "en": "Planning a weekend visit to the park", "fr": "Prévoir une sortie au parc le week-end", "ar": "التخطيط لزيارة الحديقة في عطلة نهاية الأسبوع" },
+    "context": {
+      "en": "Two friends check whether they are free and make a plan.",
+      "fr": "Deux amis vérifient s'ils sont libres et organisent une sortie.",
+      "ar": "يتأكد صديقان من وقت فراغهما ويتفقان على نزهة."
+    },
+    "speakers": {
+      "friendA": { "zh": "朋友A", "en": "Friend A", "fr": "Ami A", "ar": "الصديق الأول" },
+      "friendB": { "zh": "朋友B", "en": "Friend B", "fr": "Ami B", "ar": "الصديق الثاني" }
+    },
+    "lines": [
+      {
+        "speaker": "friendA",
+        "zh": "你好！周末你有时间吗？",
+        "pinyin": "Nǐ hǎo! Zhōumò nǐ yǒu shíjiān ma?",
+        "translations": { "en": "Hi! Are you free this weekend?", "fr": "Salut ! Tu es libre ce week-end ?", "ar": "مرحبًا! هل لديك وقت في عطلة نهاية الأسبوع؟" }
+      },
+      {
+        "speaker": "friendB",
+        "zh": "有。你想做什么？",
+        "pinyin": "Yǒu. Nǐ xiǎng zuò shénme?",
+        "translations": { "en": "Yes. What would you like to do?", "fr": "Oui. Qu'est-ce que tu veux faire ?", "ar": "نعم. ماذا تريد أن تفعل؟" }
+      },
+      {
+        "speaker": "friendA",
+        "zh": "我们一起去公园，怎么样？",
+        "pinyin": "Wǒmen yìqǐ qù gōngyuán, zěnmeyàng?",
+        "translations": { "en": "Let's go to the park together. How does that sound?", "fr": "Allons ensemble au parc. Qu'en dis-tu ?", "ar": "لنذهب معًا إلى الحديقة. ما رأيك؟" }
+      },
+      {
+        "speaker": "friendB",
+        "zh": "好啊，几点去？",
+        "pinyin": "Hǎo a, jǐ diǎn qù?",
+        "translations": { "en": "Sounds good. What time shall we go?", "fr": "Bonne idée. À quelle heure partons-nous ?", "ar": "فكرة جيدة. في أي ساعة نذهب؟" }
+      }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "时间", "pinyin": "shíjiān", "translations": { "en": "time", "fr": "temps", "ar": "وقت" } },
+      { "hanzi": "一起", "pinyin": "yìqǐ", "translations": { "en": "together", "fr": "ensemble", "ar": "معًا" } },
+      { "hanzi": "公园", "pinyin": "gōngyuán", "translations": { "en": "park", "fr": "parc", "ar": "حديقة" } },
+      { "hanzi": "怎么样", "pinyin": "zěnmeyàng", "translations": { "en": "how about; how does it sound", "fr": "qu'en dis-tu", "ar": "ما رأيك" } }
+    ],
+    "comprehension": {
+      "question": { "en": "Where do the friends plan to go?", "fr": "Où les amis prévoient-ils d'aller ?", "ar": "إلى أين يخطط الصديقان للذهاب؟" },
+      "choices": [
+        { "translations": { "en": "To the park", "fr": "Au parc", "ar": "إلى الحديقة" }, "correct": true },
+        { "translations": { "en": "To the university", "fr": "À l'université", "ar": "إلى الجامعة" }, "correct": false },
+        { "translations": { "en": "To a restaurant", "fr": "Au restaurant", "ar": "إلى المطعم" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “Let's go to the park together.”", "fr": "Construisez : « Allons ensemble au parc. »", "ar": "رتّب الكلمات لتكوين: «لنذهب معًا إلى الحديقة»." },
+      "tokens": ["我们", "一起", "去", "公园", "。"],
+      "answerZh": "我们一起去公园。",
+      "pinyin": "Wǒmen yìqǐ qù gōngyuán.",
+      "translations": { "en": "Let's go to the park together.", "fr": "Allons ensemble au parc.", "ar": "لنذهب معًا إلى الحديقة." }
+    }
+  },
+  {
+    "id": "daily-routine",
+    "level": 1,
+    "title": { "en": "Talking about a daily routine", "fr": "Parler de sa routine quotidienne", "ar": "الحديث عن الروتين اليومي" },
+    "situation": { "en": "A quick chat before class", "fr": "Une courte conversation avant le cours", "ar": "حديث قصير قبل الدرس" },
+    "context": {
+      "en": "Classmates ask about wake-up time and evening activities.",
+      "fr": "Deux camarades parlent de l'heure du réveil et de leurs activités du soir.",
+      "ar": "يتحدث زميلان عن وقت الاستيقاظ وأنشطة المساء."
+    },
+    "speakers": {
+      "classmateA": { "zh": "同学A", "en": "Classmate A", "fr": "Camarade A", "ar": "الزميل الأول" },
+      "classmateB": { "zh": "同学B", "en": "Classmate B", "fr": "Camarade B", "ar": "الزميل الثاني" }
+    },
+    "lines": [
+      {
+        "speaker": "classmateA",
+        "zh": "你几点起床？",
+        "pinyin": "Nǐ jǐ diǎn qǐchuáng?",
+        "translations": { "en": "What time do you get up?", "fr": "À quelle heure te lèves-tu ?", "ar": "في أي ساعة تستيقظ؟" }
+      },
+      {
+        "speaker": "classmateB",
+        "zh": "我七点起床，八点去大学。",
+        "pinyin": "Wǒ qī diǎn qǐchuáng, bā diǎn qù dàxué.",
+        "translations": { "en": "I get up at seven and go to the university at eight.", "fr": "Je me lève à sept heures et je vais à l'université à huit heures.", "ar": "أستيقظ في السابعة وأذهب إلى الجامعة في الثامنة." }
+      },
+      {
+        "speaker": "classmateA",
+        "zh": "晚上你做什么？",
+        "pinyin": "Wǎnshang nǐ zuò shénme?",
+        "translations": { "en": "What do you do in the evening?", "fr": "Que fais-tu le soir ?", "ar": "ماذا تفعل في المساء؟" }
+      },
+      {
+        "speaker": "classmateB",
+        "zh": "我在家做作业。",
+        "pinyin": "Wǒ zài jiā zuò zuòyè.",
+        "translations": { "en": "I do my homework at home.", "fr": "Je fais mes devoirs à la maison.", "ar": "أقوم بواجبي في المنزل." }
+      }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "起床", "pinyin": "qǐchuáng", "translations": { "en": "to get up", "fr": "se lever", "ar": "يستيقظ" } },
+      { "hanzi": "大学", "pinyin": "dàxué", "translations": { "en": "university", "fr": "université", "ar": "جامعة" } },
+      { "hanzi": "晚上", "pinyin": "wǎnshang", "translations": { "en": "evening", "fr": "soir", "ar": "المساء" } },
+      { "hanzi": "作业", "pinyin": "zuòyè", "translations": { "en": "homework", "fr": "devoirs", "ar": "واجب" } }
+    ],
+    "comprehension": {
+      "question": { "en": "What time does the student get up?", "fr": "À quelle heure l'étudiant se lève-t-il ?", "ar": "في أي ساعة يستيقظ الطالب؟" },
+      "choices": [
+        { "translations": { "en": "At seven", "fr": "À sept heures", "ar": "في السابعة" }, "correct": true },
+        { "translations": { "en": "At eight", "fr": "À huit heures", "ar": "في الثامنة" }, "correct": false },
+        { "translations": { "en": "At nine", "fr": "À neuf heures", "ar": "في التاسعة" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “I get up at seven.”", "fr": "Construisez : « Je me lève à sept heures. »", "ar": "رتّب الكلمات لتكوين: «أستيقظ في السابعة»." },
+      "tokens": ["我", "七", "点", "起床", "。"],
+      "answerZh": "我七点起床。",
+      "pinyin": "Wǒ qī diǎn qǐchuáng.",
+      "translations": { "en": "I get up at seven.", "fr": "Je me lève à sept heures.", "ar": "أستيقظ في السابعة." }
+    }
+  },
+  {
+    "id": "football-and-hobbies",
+    "level": 2,
+    "title": { "en": "Talking about football and hobbies", "fr": "Parler de football et de ses loisirs", "ar": "الحديث عن كرة القدم والهوايات" },
+    "situation": { "en": "Making plans to play football", "fr": "Prévoir de jouer au football", "ar": "التخطيط للعب كرة القدم" },
+    "context": {
+      "en": "Friends talk about sports and decide to play football together.",
+      "fr": "Des amis parlent de sport et décident de jouer au football ensemble.",
+      "ar": "يتحدث أصدقاء عن الرياضة ويقررون لعب كرة القدم معًا."
+    },
+    "speakers": {
+      "friendA": { "zh": "朋友A", "en": "Friend A", "fr": "Ami A", "ar": "الصديق الأول" },
+      "friendB": { "zh": "朋友B", "en": "Friend B", "fr": "Ami B", "ar": "الصديق الثاني" }
+    },
+    "lines": [
+      {
+        "speaker": "friendA",
+        "zh": "你喜欢什么运动？",
+        "pinyin": "Nǐ xǐhuan shénme yùndòng?",
+        "translations": { "en": "What sport do you like?", "fr": "Quel sport aimes-tu ?", "ar": "ما الرياضة التي تحبها؟" }
+      },
+      {
+        "speaker": "friendB",
+        "zh": "我喜欢踢足球。你呢？",
+        "pinyin": "Wǒ xǐhuan tīzúqiú. Nǐ ne?",
+        "translations": { "en": "I like playing football. What about you?", "fr": "J'aime jouer au football. Et toi ?", "ar": "أحب لعب كرة القدم. وأنت؟" }
+      },
+      {
+        "speaker": "friendA",
+        "zh": "我也喜欢踢足球。",
+        "pinyin": "Wǒ yě xǐhuan tīzúqiú.",
+        "translations": { "en": "I like playing football too.", "fr": "J'aime aussi jouer au football.", "ar": "أحب لعب كرة القدم أيضًا." }
+      },
+      {
+        "speaker": "friendB",
+        "zh": "周末我们一起踢足球吧！",
+        "pinyin": "Zhōumò wǒmen yìqǐ tīzúqiú ba!",
+        "translations": { "en": "Let's play football together this weekend!", "fr": "Jouons au football ensemble ce week-end !", "ar": "لنلعب كرة القدم معًا في عطلة نهاية الأسبوع!" }
+      }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "运动", "pinyin": "yùndòng", "translations": { "en": "sport; exercise", "fr": "sport; exercice", "ar": "رياضة؛ تمرين" } },
+      { "hanzi": "踢足球", "pinyin": "tīzúqiú", "translations": { "en": "to play football", "fr": "jouer au football", "ar": "يلعب كرة القدم" } },
+      { "hanzi": "喜欢", "pinyin": "xǐhuan", "translations": { "en": "to like", "fr": "aimer", "ar": "يحب" } },
+      { "hanzi": "周末", "pinyin": "zhōumò", "translations": { "en": "weekend", "fr": "week-end", "ar": "عطلة نهاية الأسبوع" } }
+    ],
+    "comprehension": {
+      "question": { "en": "What sport do the friends plan to play?", "fr": "À quel sport les amis prévoient-ils de jouer ?", "ar": "ما الرياضة التي يخطط الأصدقاء لممارستها؟" },
+      "choices": [
+        { "translations": { "en": "Football", "fr": "Au football", "ar": "كرة القدم" }, "correct": true },
+        { "translations": { "en": "Basketball", "fr": "Au basket", "ar": "كرة السلة" }, "correct": false },
+        { "translations": { "en": "Tennis", "fr": "Au tennis", "ar": "التنس" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “I like playing football.”", "fr": "Construisez : « J'aime jouer au football. »", "ar": "رتّب الكلمات لتكوين: «أحب لعب كرة القدم»." },
+      "tokens": ["我", "喜欢", "踢足球", "。"],
+      "answerZh": "我喜欢踢足球。",
+      "pinyin": "Wǒ xǐhuan tīzúqiú.",
+      "translations": { "en": "I like playing football.", "fr": "J'aime jouer au football.", "ar": "أحب لعب كرة القدم." }
+    }
+  },
+  {
+    "id": "at-university",
+    "level": 1,
+    "title": { "en": "Talking about university", "fr": "Parler de l'université", "ar": "الحديث عن الجامعة" },
+    "situation": { "en": "Chatting between classes", "fr": "Discuter entre deux cours", "ar": "الحديث بين المحاضرات" },
+    "context": {
+      "en": "Two students talk about their Chinese studies and class schedule.",
+      "fr": "Deux étudiants parlent de leurs études de chinois et de leur emploi du temps.",
+      "ar": "يتحدث طالبان عن دراستهما للغة الصينية وجدول دروسهما."
+    },
+    "speakers": {
+      "studentA": { "zh": "学生A", "en": "Student A", "fr": "Étudiant A", "ar": "الطالب الأول" },
+      "studentB": { "zh": "学生B", "en": "Student B", "fr": "Étudiant B", "ar": "الطالب الثاني" }
+    },
+    "lines": [
+      {
+        "speaker": "studentA",
+        "zh": "你在大学学习什么？",
+        "pinyin": "Nǐ zài dàxué xuéxí shénme?",
+        "translations": { "en": "What are you studying at the university?", "fr": "Qu'étudies-tu à l'université ?", "ar": "ماذا تدرس في الجامعة؟" }
+      },
+      {
+        "speaker": "studentB",
+        "zh": "我学习汉语。",
+        "pinyin": "Wǒ xuéxí Hànyǔ.",
+        "translations": { "en": "I study Chinese.", "fr": "J'étudie le chinois.", "ar": "أدرس اللغة الصينية." }
+      },
+      {
+        "speaker": "studentA",
+        "zh": "你今天有课吗？",
+        "pinyin": "Nǐ jīntiān yǒu kè ma?",
+        "translations": { "en": "Do you have class today?", "fr": "Tu as cours aujourd'hui ?", "ar": "هل لديك درس اليوم؟" }
+      },
+      {
+        "speaker": "studentB",
+        "zh": "有，上午上课，下午也上课。",
+        "pinyin": "Yǒu, shàngwǔ shàngkè, xiàwǔ yě shàngkè.",
+        "translations": { "en": "Yes. I have class in the morning and in the afternoon too.", "fr": "Oui. J'ai cours le matin et aussi l'après-midi.", "ar": "نعم، لدي دروس في الصباح وبعد الظهر أيضًا." }
+      }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "大学", "pinyin": "dàxué", "translations": { "en": "university", "fr": "université", "ar": "جامعة" } },
+      { "hanzi": "学习", "pinyin": "xuéxí", "translations": { "en": "to study", "fr": "étudier", "ar": "يدرس" } },
+      { "hanzi": "汉语", "pinyin": "Hànyǔ", "translations": { "en": "Chinese language", "fr": "langue chinoise", "ar": "اللغة الصينية" } },
+      { "hanzi": "上课", "pinyin": "shàngkè", "translations": { "en": "to attend class", "fr": "assister au cours", "ar": "يحضر الدرس" } }
+    ],
+    "comprehension": {
+      "question": { "en": "When does the student have classes?", "fr": "Quand l'étudiant a-t-il cours ?", "ar": "متى تكون لدى الطالب دروس؟" },
+      "choices": [
+        { "translations": { "en": "In the morning and afternoon", "fr": "Le matin et l'après-midi", "ar": "في الصباح وبعد الظهر" }, "correct": true },
+        { "translations": { "en": "Only in the morning", "fr": "Seulement le matin", "ar": "في الصباح فقط" }, "correct": false },
+        { "translations": { "en": "Only in the evening", "fr": "Seulement le soir", "ar": "في المساء فقط" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “I study Chinese at the university.”", "fr": "Construisez : « J'étudie le chinois à l'université. »", "ar": "رتّب الكلمات لتكوين: «أدرس الصينية في الجامعة»." },
+      "tokens": ["我", "在", "大学", "学习", "汉语", "。"],
+      "answerZh": "我在大学学习汉语。",
+      "pinyin": "Wǒ zài dàxué xuéxí Hànyǔ.",
+      "translations": { "en": "I study Chinese at the university.", "fr": "J'étudie le chinois à l'université.", "ar": "أدرس اللغة الصينية في الجامعة." }
+    }
+  }
+]

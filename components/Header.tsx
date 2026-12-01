@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { T } from "@/lib/i18n";
 import { State } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
+import ThemeToggle from "@/components/ThemeToggle";
 export default function Header({ s }: { s: State }) {
   const t = T[s.lang];
   const pathname = usePathname();
@@ -46,7 +47,8 @@ export default function Header({ s }: { s: State }) {
   }, [menuOpen]);
 
   const navLinks = [
-    ["/", t.dashboard],
+    ["/dashboard", t.dashboard],
+    ["/dialogues", t.dialogues],
     ["/session", t.startSession],
     ["/journey", t.journey],
     ["/stats", t.statistics],
@@ -60,7 +62,17 @@ export default function Header({ s }: { s: State }) {
       {menuOpen && <button className="menu-backdrop" aria-label={t.closeMenu} onClick={() => setMenuOpen(false)} />}
       <header className={`site-header ${menuOpen ? "menu-is-open" : ""}`}>
         <div className="sidebar-brand">
-          <Link href="/" className="logo" aria-label={t.dashboard}>汉学</Link>
+          <Link href="/dashboard" className="logo" aria-label="Xuevia">
+            <span className="brand-mark" aria-hidden="true">学</span>
+            <span>Xuevia</span>
+          </Link>
+          <ThemeToggle
+            lightLabel={t.themeLight}
+            darkLabel={t.themeDark}
+            switchToLightLabel={t.switchToLightTheme}
+            switchToDarkLabel={t.switchToDarkTheme}
+            errorLabel={t.themePreferenceError}
+          />
         </div>
         <nav id="primary-navigation" className={menuOpen ? "mobile-open" : ""} aria-label={t.mainNavigation}>
           {navLinks.map(([href, label]) => <Link key={href} href={href}
