@@ -1,4 +1,4 @@
-// Usage: node scripts/csv-to-json.mjs hsk1.csv hsk2.csv
+// Usage: node scripts/csv-to-json.mjs data/hsk1.csv data/hsk2.csv data/HSK3.csv data/hsk4.csv
 // CSV columns: hanzi,pinyin,level,en,ar,fr; fields must not contain commas.
 import fs from "node:fs";
 

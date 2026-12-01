@@ -7,6 +7,7 @@ export type Word = {
   hanzi: string;
   pinyin: string;
   level: number;
+  audioUrl?: string | null;
   tr: Record<Lang, string>;
   exampleZh?: string;
   examples?: Partial<Record<Lang, string>>;
@@ -22,6 +23,7 @@ type SupabaseWord = {
   hanzi: string;
   pinyin: string;
   level: number;
+  audio_url: string | null;
   word_translations: TranslationRow[];
 };
 
@@ -36,7 +38,7 @@ const LOCAL: Word[] = (raw as [string, string, number, string, string, string][]
 export async function loadWords(level: number): Promise<Word[]> {
   if (!supabase) return LOCAL.filter(word => word.level === level);
   const { data, error } = await supabase.from("words")
-    .select("id,hanzi,pinyin,level,word_translations(lang,meaning,example_zh,example_translated)")
+    .select("id,hanzi,pinyin,level,audio_url,word_translations(lang,meaning,example_zh,example_translated)")
     .eq("level", level)
     .order("id")
     .limit(1500);
@@ -52,12 +54,18 @@ export async function loadWords(level: number): Promise<Word[]> {
       }
       if (translation.example_zh) exampleZh = translation.example_zh;
     }
-    return { ...word, tr: translations, exampleZh, examples };
+    return { ...word, audioUrl: word.audio_url, tr: translations, exampleZh, examples };
   });
 }
 
-export const speak = (text: string) => {
-  if (typeof window === "undefined" || !window.speechSynthesis) return;
+export const speak = (text: string, audioUrl?: string | null) => {
+  if (typeof window === "undefined") return;
+  if (audioUrl) {
+    const audio = new Audio(audioUrl);
+    void audio.play().catch(error => console.error("Could not play vocabulary audio.", error));
+    return;
+  }
+  if (!window.speechSynthesis) return;
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "zh-CN";
   utterance.rate = 0.8;

@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Header from "@/components/Header";
 import { T } from "@/lib/i18n";
 import { QuizMode, useApp } from "@/lib/store";
+import { assessmentUnlocked, buildCourse } from "@/lib/course";
 import { loadWords, speak, Word } from "@/lib/words";
 import { pinyinDistractors, sentenceTokens } from "@/lib/quiz";
 
@@ -17,6 +18,7 @@ type Question = {
   sentence: string;
   prompt: string;
 };
+type DailyStep = "listening" | "challenge";
 const MODES: QuizMode[] = ["meaning", "pinyin", "listening", "sentence"];
 const MODE_DETAILS: Record<QuizMode, "meaningInstructions" | "pinyinInstructions" | "listeningInstructions" | "sentenceInstructions"> = {
   meaning: "meaningInstructions",
@@ -47,11 +49,11 @@ function makeQuestion(word: Word, words: Word[], mode: QuizMode, sentence = "", 
   };
 }
 
-function makeQuestions(words: Word[], mode: QuizMode, lang: "en" | "ar" | "fr", useStarterSentence: boolean): Question[] {
+function makeQuestions(words: Word[], mode: QuizMode, lang: "en" | "ar" | "fr", useStarterSentence: boolean, limit = 10): Question[] {
   if (mode === "sentence") {
     const examples = words.filter(word => word.exampleZh && word.examples?.[lang]);
     if (examples.length) {
-      return shuffle(examples).slice(0, 10).map(word => makeQuestion(
+      return shuffle(examples).slice(0, limit).map(word => makeQuestion(
         word, words, mode, word.exampleZh ?? "", word.examples?.[lang] ?? "",
       ));
     }
@@ -61,11 +63,11 @@ function makeQuestions(words: Word[], mode: QuizMode, lang: "en" | "ar" | "fr", 
     }
     return [];
   }
-  return shuffle(words).slice(0, 10).map(word => makeQuestion(word, words, mode));
+  return shuffle(words).slice(0, limit).map(word => makeQuestion(word, words, mode));
 }
 
 export default function Quiz() {
-  const { s, ready, answer, recordQuiz, syncError } = useApp();
+  const { s, ready, answer, completeLesson, recordQuiz, syncError } = useApp();
   const t = T[s.lang];
   const [words, setWords] = useState<Word[]>([]);
   const [mode, setMode] = useState<QuizMode | null>(null);
@@ -79,10 +81,17 @@ export default function Quiz() {
   const [combo, setCombo] = useState(0);
   const [bestCombo, setBestCombo] = useState(0);
   const [meaningLanguage, setMeaningLanguage] = useState<"en" | "ar" | "fr">(s.lang);
+  const [dailyStep, setDailyStep] = useState<DailyStep | null>(null);
+  const [questionLimit, setQuestionLimit] = useState(10);
+  const [autoStart, setAutoStart] = useState<{ mode: QuizMode; count: number; step: DailyStep | null; challengeId: string | null } | null>(null);
+  const [autoStartReady, setAutoStartReady] = useState(false);
+  const [challengeId, setChallengeId] = useState<string | null>(null);
+  const [assessmentId, setAssessmentId] = useState<string | null>(null);
   const [xpAtQuizStart, setXpAtQuizStart] = useState(s.xp);
   const [complete, setComplete] = useState(false);
   const [error, setError] = useState("");
   const recorded = useRef(false);
+  const assessmentRecorded = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -100,21 +109,82 @@ export default function Quiz() {
   useEffect(() => { setMeaningLanguage(s.lang); }, [s.lang]);
 
   useEffect(() => {
-    if (mode === "listening" && question) speak(question.word.hanzi);
+    const params = new URLSearchParams(window.location.search);
+    const requestedMode = params.get("mode");
+    const step = params.get("daily");
+    const challenge = params.get("challenge");
+    const assessment = params.get("assessment");
+    const assessmentCount = Number(params.get("count"));
+    const mode = MODES.find(item => item === requestedMode);
+    const count = Number(params.get("count"));
+    if (assessment) {
+      setAssessmentId(assessment);
+      setAutoStart({
+        mode: "meaning",
+        count: Number.isInteger(assessmentCount) && assessmentCount > 0 ? Math.min(assessmentCount, 10) : 10,
+        step: null,
+        challengeId: null,
+      });
+    } else if (challenge && (mode === "meaning" || mode === "pinyin")) {
+      setAutoStart({
+        mode,
+        count: Number.isInteger(count) && count > 0 ? Math.min(count, 20) : 20,
+        step: null,
+        challengeId: challenge,
+      });
+    } else if (mode && (step === "listening" || step === "challenge")) {
+      const stepMatchesMode = step === "listening" ? mode === "listening" : mode === "meaning";
+      if (stepMatchesMode) {
+        setAutoStart({
+          mode,
+          count: Number.isInteger(count) && count > 0 ? Math.min(count, 10) : 3,
+          step,
+          challengeId: null,
+        });
+      }
+    }
+    setAutoStartReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (mode === "listening" && question) speak(question.word.hanzi, question.word.audioUrl);
   }, [mode, index, question]);
 
   useEffect(() => {
     if (complete && mode && !recorded.current) {
       recorded.current = true;
-      recordQuiz(mode, score, questions.length);
+      recordQuiz(mode, score, questions.length, dailyStep ?? undefined, challengeId);
     }
-  }, [complete, mode, score, questions.length, recordQuiz]);
+  }, [complete, mode, score, questions.length, recordQuiz, dailyStep, challengeId]);
 
-  const start = (selectedMode: QuizMode) => {
-    const nextQuestions = makeQuestions(words, selectedMode, s.lang, useStarterSentence);
+  useEffect(() => {
+    if (!complete || !assessmentId || assessmentRecorded.current) return;
+    assessmentRecorded.current = true;
+    completeLesson(assessmentId, { score, total: questions.length });
+  }, [assessmentId, complete, completeLesson, questions.length, score]);
+
+  const start = useCallback((selectedMode: QuizMode, count = 10, step: DailyStep | null = null, friendChallengeId: string | null = null) => {
+    const questionCount = Math.max(1, Math.min(count, friendChallengeId ? 20 : 10));
+    const course = assessmentId ? buildCourse(s.level, words) : [];
+    const assessmentIndex = course.findIndex(unit => unit.assessmentId === assessmentId);
+    const assessmentUnit = assessmentIndex >= 0 ? course[assessmentIndex] : undefined;
+    const unitUnlocked = assessmentIndex === 0
+      || (assessmentIndex > 0 && Boolean(s.lessonProgress[course[assessmentIndex - 1].assessmentId]));
+    if (assessmentId && (!assessmentUnit || !assessmentUnlocked(assessmentUnit, unitUnlocked, s.lessonProgress))) {
+      setError(t.locked);
+      return;
+    }
+    const questionWords = assessmentUnit
+      ? words.filter(word => assessmentUnit.wordIds.includes(word.id))
+      : words;
+    const nextQuestions = makeQuestions(questionWords, selectedMode, s.lang, useStarterSentence, questionCount)
+      .slice(0, questionCount);
     if (nextQuestions.length < 1) return;
     setMode(selectedMode);
     setQuestions(nextQuestions);
+    setQuestionLimit(questionCount);
+    setDailyStep(step);
+    setChallengeId(friendChallengeId);
     setIndex(0);
     setPicked(null);
     setSelectedTiles([]);
@@ -126,7 +196,14 @@ export default function Quiz() {
     setXpAtQuizStart(s.xp);
     setComplete(false);
     recorded.current = false;
-  };
+    assessmentRecorded.current = false;
+  }, [assessmentId, words, s.level, s.lang, s.xp, s.lessonProgress, useStarterSentence, t.locked]);
+
+  useEffect(() => {
+    if (!autoStartReady || !autoStart || !words.length) return;
+    start(autoStart.mode, autoStart.count, autoStart.step, autoStart.challengeId);
+    setAutoStart(null);
+  }, [autoStart, autoStartReady, start, words]);
 
   const submit = () => {
     if (!question || submitted) return;
@@ -151,7 +228,7 @@ export default function Quiz() {
     } else {
       setCombo(0);
     }
-    answer(question.word.id, correct);
+    answer(question.word.id, correct, "quiz");
   };
 
   const advance = () => {
@@ -183,7 +260,7 @@ export default function Quiz() {
       <main className="page-shell quiz-page">
         <section className="page-intro compact-intro">
           <p className="eyebrow">{t.quiz} · HSK {s.level}</p>
-          <h1>{t.selectMode}</h1>
+          <h1>{assessmentId ? t.unitAssessment : t.selectMode}</h1>
           <p className="muted">{t.sub}</p>
         </section>
         {(syncError || error) && <p className="notice error-notice" role="status">{syncError || error}</p>}
@@ -199,10 +276,19 @@ export default function Quiz() {
                 <div><strong>+{Math.max(0, s.xp - xpAtQuizStart)}</strong><span>{t.xp}</span></div>
                 <div><strong>{bestCombo}</strong><span>{t.combo}</span></div>
               </div>
+              {challengeId && <p className="notice challenge-result-note">{t.challengeResultSent}</p>}
               <div className="hero-actions">
-                <button className="btn on" onClick={() => mode && start(mode)}>{t.retry}</button>
-                <button className="btn" onClick={() => setMode(null)}>{t.selectMode}</button>
+                {!challengeId && <button className="btn on" onClick={() => mode && start(mode, questionLimit, dailyStep)}>{t.retry}</button>}
+                {assessmentId
+                  ? <Link className="btn" href="/journey">{t.journey}</Link>
+                  : <button className="btn" onClick={() => setMode(null)}>{t.selectMode}</button>}
+                {challengeId && <Link className="btn" href="/social">{t.friends}</Link>}
               </div>
+            </section>
+          ) : !mode && assessmentId ? (
+            <section className="panel empty-state">
+              <p className="notice" role="status">{error || t.locked}</p>
+              <Link className="btn" href="/journey">{t.journey}</Link>
             </section>
           ) : !mode ? (
             <div className="mode-grid">
@@ -220,7 +306,9 @@ export default function Quiz() {
           ) : question ? (
             <section className="quiz-session">
               <div className="quiz-session-top">
-                <button className="text-button" onClick={() => setMode(null)}>← {t.selectMode}</button>
+                {assessmentId
+                  ? <Link className="text-button" href="/journey">← {t.journey}</Link>
+                  : <button className="text-button" onClick={() => setMode(null)}>← {t.selectMode}</button>}
                 <span>{t.question} {index + 1} / {questions.length}</span>
               </div>
               <div className="progress-track"><i style={{ width: `${index / questions.length * 100}%` }} /></div>
@@ -234,7 +322,7 @@ export default function Quiz() {
                   </select>
                 </label>}
                 {combo > 1 && <span className="combo-counter">🔥 {combo} · {t.combo}</span>}
-                {mode === "listening" ? <button className="audio-prompt" onClick={() => speak(question.word.hanzi)} aria-label={t.listenAgain}>♫ <span>{t.listenAgain}</span></button>
+                {mode === "listening" ? <button className="audio-prompt" onClick={() => speak(question.word.hanzi, question.word.audioUrl)} aria-label={t.listenAgain}>♫ <span>{t.listenAgain}</span></button>
                   : mode === "sentence" ? <>
                     <p className="sentence-prompt">{question.prompt || t.sentenceInstructions}</p>
                   </> : <p className="quiz-hanzi" lang="zh">{question.word.hanzi}</p>}

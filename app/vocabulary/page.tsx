@@ -11,7 +11,7 @@ const PAGE_SIZE = 25;
 const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export default function Vocabulary() {
-  const { s, set, ready, toggleFavorite, saveNote, syncError } = useApp();
+  const { s, updateLearningSettings, ready, toggleFavorite, saveNote, syncError } = useApp();
   const t = T[s.lang];
   const [level, setLevel] = useState(s.level);
   const [words, setWords] = useState<Word[]>([]);
@@ -72,7 +72,7 @@ export default function Vocabulary() {
               <select value={level} onChange={event => {
                 const next = Number(event.target.value);
                 setLevel(next);
-                set({ level: next });
+                void updateLearningSettings(next, s.lang);
                 setSelected(null);
               }}>
                 {LEVELS.map(item => <option value={item} key={item}>HSK {item}</option>)}
@@ -115,7 +115,7 @@ export default function Vocabulary() {
             {selected ? <>
               <div className="detail-heading">
                 <div><p className="eyebrow">{t.wordDetails} · HSK {selected.level}</p><h2 className="detail-hanzi">{selected.hanzi}</h2></div>
-                <button className="icon-button audio-button" aria-label={t.audio} onClick={() => speak(selected.hanzi)}>▶</button>
+                <button className="icon-button audio-button" aria-label={t.audio} onClick={() => speak(selected.hanzi, selected.audioUrl)}>▶</button>
               </div>
               <p className="detail-pinyin">{selected.pinyin}</p>
               <dl className="translation-list">
