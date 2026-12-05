@@ -1,8 +1,3 @@
 {
-  "/page": "app/page.js",
-  "/login/page": "app/login/page.js",
-  "/dialogues/page": "app/dialogues/page.js",
-  "/session/page": "app/session/page.js",
-  "/journey/page": "app/journey/page.js",
-  "/dashboard/page": "app/dashboard/page.js"
+  "/page": "app/page.js"
 }

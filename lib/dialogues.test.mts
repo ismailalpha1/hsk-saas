@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 type Translation = { en: string; fr: string; ar: string };
 type Dialogue = {
   id: string;
+  level: number;
   title: Translation;
   situation: Translation;
   context: Translation;
@@ -32,8 +33,11 @@ const words = JSON.parse(
 ) as [string, string, number, string, string, string][];
 
 test("practical dialogues provide localized conversation, comprehension, and sentence practice", () => {
-  assert.equal(dialogues.length, 9);
+  assert.equal(dialogues.length, 15);
   assert.equal(new Set(dialogues.map(dialogue => dialogue.id)).size, dialogues.length);
+  for (const level of [1, 2, 3]) {
+    assert.equal(dialogues.filter(dialogue => dialogue.level === level).length, 5);
+  }
 
   for (const dialogue of dialogues) {
     for (const localized of [dialogue.title, dialogue.situation, dialogue.context]) {

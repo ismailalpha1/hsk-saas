@@ -1,0 +1,13 @@
+:root {
+  --xuevia-green: #1F3D2E;
+  --xuevia-ivory: #F7F4EC;
+  --xuevia-gold: #C8A96A;
+  --xuevia-sage: #A9B7A8;
+  --xuevia-charcoal: #222222;
+  --xuevia-white: #FFFFFF;
+  --xuevia-font-display: Lora, Georgia, serif;
+  --xuevia-font-body: Inter, Arial, sans-serif;
+  --xuevia-radius-card: 16px;
+  --xuevia-radius-button: 12px;
+  --xuevia-space-unit: 8px;
+}

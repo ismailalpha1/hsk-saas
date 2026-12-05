@@ -1,0 +1,20 @@
+{
+  "color": {
+    "forestGreen": "#1F3D2E",
+    "warmIvory": "#F7F4EC",
+    "mutedGold": "#C8A96A",
+    "sage": "#A9B7A8",
+    "charcoal": "#222222",
+    "white": "#FFFFFF"
+  },
+  "font": {
+    "display": "Lora, Georgia, serif",
+    "body": "Inter, Arial, sans-serif",
+    "chinese": "Noto Sans SC, Noto Serif SC, sans-serif"
+  },
+  "radius": {
+    "card": "16px",
+    "button": "12px"
+  },
+  "spacingBase": "8px"
+}

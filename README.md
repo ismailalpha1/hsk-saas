@@ -12,7 +12,7 @@ The dashboard links to a guided 5-, 15-, or 30-minute session with due reviews, 
 
 Word review progress and quiz results sync to Supabase for signed-in users. The dashboard's activity history, lifetime XP, and study time remain browser-local; the social league has its own server-recorded weekly score and streak.
 
-The public homepage at `/` introduces Xuevia, its learning roadmap, current plan direction, and contact email. The authenticated learning dashboard is at `/dashboard`; sign-in, Google OAuth, and email confirmation return there. First-time visitors choose an available HSK starting level and interface language, then can begin a short vocabulary lesson immediately. The course path groups existing vocabulary into versioned 10-word lessons and 4-lesson units. Unit checks are generated from the unit's existing vocabulary. Nine localized starter dialogues are available at `/dialogues`; they include Chinese, pinyin, English/French/Arabic translations, key vocabulary, comprehension questions, and sentence-building prompts. Change `COURSE_MAP.version` in `data/course-map.ts` when changing the word order or grouping so prior lesson completion remains associated with the previous course version.
+The public homepage at `/` is available without an account. All other application pages require a signed-in Supabase account; unauthenticated visits are redirected to `/login`, and after signing in users return to their requested page. This route check verifies the user on the server using Supabase auth cookies. The login page supports email/password registration and Google OAuth, with email confirmation and OAuth completed through `/auth/callback`. Configure the app origin and `/auth/callback` in Supabase Authentication → URL Configuration → Redirect URLs. The learning dashboard is at `/dashboard`, and account details and learning statistics are available at `/profile`. First-time visitors choose an available HSK starting level and interface language, then can begin a short vocabulary lesson immediately. The course path groups existing vocabulary into versioned 10-word lessons and 4-lesson units. A lesson is recorded as passed only after scoring at least 60% on its lesson check; unit checks are generated from the unit's existing vocabulary. Fifteen localized starter dialogues are available at `/dialogues`; they include Chinese, pinyin, English/French/Arabic translations, key vocabulary, comprehension questions, and sentence-building prompts. Sentence builder includes six curated prompts for each available vocabulary level, HSK 1–4. Change `COURSE_MAP.version` in `data/course-map.ts` when changing the word order or grouping so prior lesson completion remains associated with the previous course version.
 
 Word audio currently uses browser speech synthesis when no recorded audio URL exists. There is no Vapi/OpenAI conversation integration or microphone-based pronunciation assessment in this repository.
 
@@ -22,16 +22,16 @@ Word audio currently uses browser speech synthesis when no recorded audio URL ex
 3. Run `supabase/learning.sql` after the base schema and social migration. It adds per-user learning settings, lesson completion, and an idempotent review RPC.
 4. Run `supabase/entitlements.sql` after the base schema to add server-verified feature checks and trusted per-user premium grants.
 5. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`. Enable Email auth in Supabase; enable Google under Authentication → Providers and configure its OAuth client credentials and redirect URL.
-6. Set the Supabase Site URL to your app origin and add each app origin plus its `/dashboard` callback URL to Authentication → URL Configuration → Redirect URLs. OAuth and email confirmation use `/dashboard`.
+6. Set the Supabase Site URL to your app origin and add each app origin plus its `/auth/callback` URL to Authentication → URL Configuration → Redirect URLs. OAuth and email confirmation complete at `/auth/callback` and then redirect to the requested internal page or `/dashboard`.
 7. Run `npm run seed` to load `data/words.json` into the database.
 
 ## Email marketing (provider undecided)
 
-The public homepage has a Starter Pack request form at `/`. The request is stored separately from optional marketing consent: requesting the pack does not subscribe the person to marketing. A registrant's account/security mail continues to use Supabase Auth and is not sent through marketing subscriptions.
+The Starter Pack PDF is available without an account at `/assets/pdf/Starter_Pack.pdf` from the public homepage. An optional email-copy request is stored separately from marketing consent: requesting the pack does not subscribe the person to marketing. A registrant's account/security mail continues to use Supabase Auth and is not sent through marketing subscriptions.
 
 The provider-independent data model and server endpoints are in `supabase/email-marketing.sql`, `lib/server/email-marketing.ts`, and `app/api/marketing/`. Apply the SQL migration before enabling lead capture. It creates private lead, consent-audit, subscription, rate-limit, outbox, and normalized provider-event tables; client roles have no access. The auth-user trigger cancels queued nurture jobs for a matching lead and queues a sequence-exit command. Marketing sends are re-checked against active consent and registration immediately before dispatch. A future adapter can be added under `lib/server/` and registered through `lib/server/email-marketing-provider-registry.ts`, without changing the signup or lead-capture UI.
 
-No email provider or provider credentials are configured. Until an adapter is selected and registered, the outbox intentionally remains queued; the dispatch and webhook endpoints return an explicit configuration error rather than reporting delivery. The Starter Pack URL has not yet been supplied, so its transactional email cannot be dispatched either.
+No email provider or provider credentials are configured. Until an adapter is selected and registered, the outbox intentionally remains queued; the dispatch and webhook endpoints return an explicit configuration error rather than reporting delivery. The Starter Pack is publicly downloadable at `/assets/pdf/Starter_Pack.pdf`; email delivery still requires its absolute deployed URL and a configured provider.
 
 ### Configuration required before delivery
 
@@ -51,7 +51,7 @@ App-side server configuration:
 
 - `XUEVIA_MARKETING_CAPTURE_ENABLED=true`: explicit production enable switch. Leave unset/false until the migration is applied, the Starter Pack and provider are configured, and the privacy/retention requirements are finalized.
 - `XUEVIA_APP_URL`: canonical HTTPS app origin used for unsubscribe links.
-- `XUEVIA_STARTER_PACK_URL`: the public URL of the user-supplied Starter Pack resource.
+- `XUEVIA_STARTER_PACK_URL`: the absolute public PDF URL, for example `https://your-domain.example/assets/pdf/Starter_Pack.pdf`.
 - `XUEVIA_UNSUBSCRIBE_SECRET`: high-entropy server-only secret used to create opaque unsubscribe tokens; only token hashes are persisted.
 - `XUEVIA_MARKETING_RATE_LIMIT_SECRET`: high-entropy secret used to HMAC rate-limit buckets; raw requester IP addresses are not stored.
 - `XUEVIA_MARKETING_CRON_SECRET`: high-entropy bearer secret for trusted scheduled calls to `/api/marketing/dispatch` and `/api/marketing/nurture`.
@@ -75,7 +75,7 @@ Use CSV files with the header `hanzi,pinyin,level,en,ar,fr`; fields must not con
     node scripts/csv-to-json.mjs data/hsk1.csv data/hsk2.csv data/HSK3.csv data/hsk4.csv
     npm run seed
 The converter replaces `data/words.json` with the rows from the supplied files.
-The current dataset contains 300 HSK 1, 150 HSK 2, 287 HSK 3, and 500 HSK 4 words; HSK 5–6 vocabulary has not been added yet. The vocabulary source does not currently contain a curated chapter sequence, practical dialogue curriculum, or unit-specific assessment content.
+The current dataset contains 300 HSK 1, 276 HSK 2, 287 HSK 3, and 500 HSK 4 words; HSK 5–6 vocabulary has not been added yet. The vocabulary source does not currently contain a curated chapter sequence, practical dialogue curriculum, or unit-specific assessment content.
 
 ## Structure
 - `lib/words.ts` vocabulary loader (bundled JSON when Supabase is not configured; database errors are surfaced) · `lib/srs.ts` review scheduling · `lib/store.ts` state + sync · `lib/i18n.ts` UI strings

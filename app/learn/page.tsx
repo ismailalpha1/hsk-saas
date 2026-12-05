@@ -5,14 +5,15 @@ import Header from "@/components/Header";
 import { T } from "@/lib/i18n";
 import { Card, isDue, Recall } from "@/lib/srs";
 import { useApp } from "@/lib/store";
-import { buildCourse } from "@/lib/course";
+import { buildCourse, lessonAvailability } from "@/lib/course";
 import { loadWords, speak, Word } from "@/lib/words";
+import { BrandIcon } from "@/components/BrandAsset";
 
 const ratings: Recall[] = ["again", "hard", "good", "easy"];
 const SESSION_MINUTES = [5, 15, 30];
 
 export default function Learn() {
-  const { s, ready, answer, completeLesson, recordStudySeconds, syncError } = useApp();
+  const { s, ready, answer, recordStudySeconds, syncError } = useApp();
   const t = T[s.lang];
   const [words, setWords] = useState<Word[]>([]);
   const [queue, setQueue] = useState<Word[]>([]);
@@ -31,7 +32,6 @@ export default function Learn() {
   const [timedOut, setTimedOut] = useState(false);
   const [error, setError] = useState("");
   const studyRecorded = useRef(false);
-  const lessonRecorded = useRef(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -57,11 +57,21 @@ export default function Learn() {
     return () => { active = false; };
   }, [s.level]);
 
+  const course = useMemo(() => buildCourse(s.level, words), [s.level, words]);
+  const lessonEntry = useMemo(() => course.flatMap((unit, unitIndex) => unit.lessons.map((lesson, lessonIndex) => ({
+    lesson, unit, unitIndex, lessonIndex,
+  }))).find(entry => entry.lesson.id === lessonId), [course, lessonId]);
+  const lessonUnitUnlocked = lessonEntry
+    ? lessonEntry.unitIndex === 0 || Boolean(s.lessonProgress[course[lessonEntry.unitIndex - 1].assessmentId])
+    : false;
+  const lessonLocked = Boolean(lessonEntry && lessonAvailability(
+    lessonEntry.unit, lessonEntry.lessonIndex, lessonUnitUnlocked, s.lessonProgress,
+  ) === "locked");
+
   const orderedSession = useMemo(() => {
     if (lessonId) {
-      const lesson = buildCourse(s.level, words).flatMap(unit => unit.lessons).find(item => item.id === lessonId);
-      if (!lesson) return [];
-      const lessonWords = new Set(lesson.wordIds);
+      if (!lessonEntry || lessonLocked) return [];
+      const lessonWords = new Set(lessonEntry.lesson.wordIds);
       return words.filter(word => lessonWords.has(word.id));
     }
     const now = Date.now();
@@ -82,7 +92,7 @@ export default function Learn() {
     if (sessionKind === "new") return fresh;
     if (sessionKind === "weak") return weak;
     return [...due, ...fresh];
-  }, [words, s.cards, sessionKind, lessonId, s.level]);
+  }, [words, s.cards, sessionKind, lessonId, lessonEntry, lessonLocked, s.level]);
 
   const start = () => {
     const session = orderedSession.slice(0, targetLimit);
@@ -95,7 +105,6 @@ export default function Learn() {
     setRemainingSeconds(minutes * 60);
     setTimedOut(false);
     studyRecorded.current = false;
-    lessonRecorded.current = false;
     setStarted(true);
   };
 
@@ -141,9 +150,7 @@ export default function Learn() {
   const sessionTitle = sessionKind === "new" ? t.learnNewWordsTitle
     : sessionKind === "weak" ? t.weakWords
       : sessionKind === "review" ? t.reviewDueTitle : t.startSession;
-  const lesson = lessonId
-    ? buildCourse(s.level, words).flatMap(unit => unit.lessons).find(item => item.id === lessonId)
-    : undefined;
+  const lesson = lessonEntry?.lesson;
   const displayTitle = lesson ? `${t.lesson} ${lesson.number} · HSK ${s.level}` : sessionTitle;
 
   useEffect(() => {
@@ -152,17 +159,12 @@ export default function Learn() {
     recordStudySeconds(minutes * 60 - remainingSeconds);
   }, [finished, minutes, remainingSeconds, recordStudySeconds]);
 
-  useEffect(() => {
-    if (!finished || !lesson || reviewed !== planned || planned !== lesson.wordIds.length || lessonRecorded.current) return;
-    lessonRecorded.current = true;
-    completeLesson(lesson.id);
-  }, [completeLesson, finished, lesson, planned, reviewed]);
-
   if (!ready) return <main className="loading-screen" aria-live="polite">…</main>;
   return (
     <>
       <Header s={s} />
       <main className="page-shell learn-page">
+        <Link className="text-button learn-back-link" href="/journey">← {t.back}</Link>
         <section className="page-intro compact-intro">
           <p className="eyebrow">{t.learn} · HSK {s.level}</p>
           <h1>{displayTitle}</h1>
@@ -171,10 +173,11 @@ export default function Learn() {
         {syncError && <p className="notice error-notice" role="status">{syncError}</p>}
         {error && <p className="notice error-notice" role="alert">{error}</p>}
         {!words.length && !error ? <section className="panel empty-state"><h2>{t.empty}</h2><Link href="/journey">{t.journey}</Link></section>
+          : lessonId && lessonLocked ? <section className="panel empty-state"><h2>{t.locked}</h2><Link href="/journey">{t.journey}</Link></section>
           : lessonId && !lesson ? <section className="panel empty-state"><h2>{t.noCourseWords}</h2><Link href="/journey">{t.journey}</Link></section>
           : !started ? (
             <section className="panel session-start">
-              <div className="session-icon">字</div>
+              <BrandIcon className="session-icon" />
               <p className="eyebrow">HSK {s.level}</p>
               <h2>{lesson ? `${t.lesson} ${lesson.number}` : orderedSession.length ? `${Math.min(orderedSession.length, targetLimit)} ${sessionKind === "new" ? t.learnNewWordsTitle : sessionKind === "weak" ? t.weakWords : t.due}` : t.allCaughtUp}</h2>
               <p className="muted">{orderedSession.length ? t.sub : t.allCaughtUp}</p>
@@ -201,7 +204,10 @@ export default function Learn() {
               </div>
               <div className="hero-actions">
                 <button className="btn on" onClick={start}>{t.startReview}</button>
-                <Link className="btn" href={lesson ? "/journey" : "/"}>{lesson ? t.journey : t.dashboard}</Link>
+                {lesson && reviewed === planned && planned === lesson.wordIds.length && !timedOut
+                  ? <Link className="btn on" href={`/quiz?lesson=${encodeURIComponent(lesson.id)}`}>{t.lessonCheck}</Link>
+                  : null}
+                <Link className="btn" href="/dashboard">{t.dashboard}</Link>
               </div>
             </section>
           ) : word ? (

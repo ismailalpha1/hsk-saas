@@ -3,8 +3,10 @@ import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import { T } from "@/lib/i18n";
+import { BrandIcon } from "@/components/BrandAsset";
 import { useApp } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
+import { getSafeRedirectPath } from "@/lib/auth-redirect";
 
 type AuthMode = "login" | "register";
 
@@ -60,11 +62,13 @@ export default function Login() {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(getPostAuthDestination())}`,
+          },
         });
         if (error) throw error;
         if (data.session) {
-          window.location.assign("/dashboard");
+          window.location.assign(getPostAuthDestination());
           return;
         }
         setMessage(t.registrationCheckEmail);
@@ -75,7 +79,7 @@ export default function Login() {
         });
         if (error) throw error;
         if (!data.session) throw new Error(t.signInError);
-        window.location.assign("/dashboard");
+        window.location.assign(getPostAuthDestination());
       }
     } catch (error) {
       setFailed(true);
@@ -97,7 +101,9 @@ export default function Login() {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/dashboard` },
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(getPostAuthDestination())}`,
+        },
       });
       if (error) throw error;
     } catch (error) {
@@ -126,13 +132,16 @@ export default function Login() {
     }
   };
 
+  const getPostAuthDestination = () =>
+    getSafeRedirectPath(new URLSearchParams(window.location.search).get("next"));
+
   if (!ready || checkingAccount) return <main className="loading-screen" aria-live="polite">…</main>;
   return (
     <>
       <Header s={s} />
       <main className="page-shell login-page">
         <section className="panel login-panel">
-          <div className="session-icon">汉</div>
+          <BrandIcon className="session-icon" />
           <p className="eyebrow">{signedInEmail ? t.account : t.loginRegister}</p>
           {signedInEmail ? <>
             <h1>{t.welcomeBack}</h1>

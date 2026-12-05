@@ -6,6 +6,7 @@ import { T } from "@/lib/i18n";
 import { State } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 import ThemeToggle from "@/components/ThemeToggle";
+import { BrandLogo } from "@/components/BrandAsset";
 export default function Header({ s }: { s: State }) {
   const t = T[s.lang];
   const pathname = usePathname();
@@ -62,10 +63,7 @@ export default function Header({ s }: { s: State }) {
       {menuOpen && <button className="menu-backdrop" aria-label={t.closeMenu} onClick={() => setMenuOpen(false)} />}
       <header className={`site-header ${menuOpen ? "menu-is-open" : ""}`}>
         <div className="sidebar-brand">
-          <Link href="/dashboard" className="logo" aria-label="Xuevia">
-            <span className="brand-mark" aria-hidden="true">学</span>
-            <span>Xuevia</span>
-          </Link>
+          <BrandLogo href="/dashboard" label="Xuevia" variant="icon" />
           <ThemeToggle
             lightLabel={t.themeLight}
             darkLabel={t.themeDark}
@@ -83,7 +81,7 @@ export default function Header({ s }: { s: State }) {
           <div className="sidebar-progress">
             <span>{s.streak} 🔥</span><span>{s.xp} XP</span>
           </div>
-          <Link href="/login" aria-label={accountStatusError ? t.authStatusUnavailable : signedIn ? t.account : t.login}>
+          <Link href={signedIn ? "/profile" : "/login"} aria-label={accountStatusError ? t.authStatusUnavailable : signedIn ? t.account : t.login}>
             {accountStatusError ? t.authStatusUnavailable : signedIn ? t.account : t.login}
           </Link>
         </div>

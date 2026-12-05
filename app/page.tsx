@@ -1,6 +1,8 @@
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import LeadCaptureForm from "@/components/LeadCaptureForm";
+import LandingAccountLinks from "@/components/LandingAccountLinks";
+import { BrandIcon, BrandLogo } from "@/components/BrandAsset";
 
 export const dynamic = "force-dynamic";
 
@@ -9,10 +11,7 @@ export default function Home() {
   return (
     <div className="marketing-shell">
       <header className="landing-header">
-        <Link href="/" className="logo" aria-label="Xuevia home">
-          <span className="brand-mark" aria-hidden="true">学</span>
-          <span>Xuevia</span>
-        </Link>
+        <BrandLogo href="/" label="Xuevia home" />
         <nav className="landing-nav" aria-label="Main navigation">
           <a href="#about">About</a>
           <a href="#plans">Plans</a>
@@ -28,8 +27,12 @@ export default function Home() {
             switchToDarkLabel="Switch to dark theme"
             errorLabel="Could not save the theme preference."
           />
-          <Link className="landing-sign-in" href="/login">Sign in</Link>
-          <Link className="btn on" href="/login">Start learning</Link>
+          <LandingAccountLinks
+            signInLabel="Sign in"
+            accountLabel="My account"
+            startLearningLabel="Start learning"
+            statusUnavailableLabel="Account status unavailable"
+          />
         </div>
       </header>
 
@@ -37,7 +40,10 @@ export default function Home() {
         <section className="landing-hero">
           <div className="landing-hero-copy">
             <p className="eyebrow">A clearer path to real-life Chinese.</p>
-            <h1>Learn Chinese for the moments that matter.</h1>
+            <div className="landing-heading-row">
+              <h1>Learn Chinese for the moments that matter.</h1>
+              <BrandIcon className="landing-dark-heading-icon" />
+            </div>
             <p className="landing-lede">
               Build practical vocabulary, practise everyday conversations, and know what to study next.
             </p>
@@ -48,7 +54,10 @@ export default function Home() {
             </div>
             <p className="landing-philosophy">Less searching. More learning.</p>
           </div>
-          <div className="landing-hero-mark" aria-hidden="true">学</div>
+          <div className="landing-hero-mark" aria-hidden="true">
+            <BrandIcon className="landing-hero-brand-icon" />
+            <span className="landing-hero-original-mark">学</span>
+          </div>
         </section>
 
         <section className="landing-section" id="about">
@@ -143,9 +152,17 @@ export default function Home() {
           <p className="eyebrow">Free learning resource</p>
           <h2>Get the Xuevia Starter Pack.</h2>
           <p className="landing-section-intro">
-            Request the Starter Pack by email. You can choose separately whether to receive occasional
-            learning tips; the choice is optional and does not affect the request.
+            Download the Starter Pack PDF directly without creating an account. If you also request an email copy,
+            marketing updates remain a separate, optional choice.
           </p>
+          <div className="starter-pack-actions">
+            <a className="btn on" href="/assets/pdf/Starter_Pack.pdf" download="Xuevia-Starter-Pack.pdf">
+              Download the Starter Pack (PDF)
+            </a>
+            <a className="text-button" href="/assets/pdf/Starter_Pack.pdf" target="_blank" rel="noreferrer">
+              Preview PDF
+            </a>
+          </div>
           <p className="muted small-text">
             {leadCaptureEnabled
               ? "Email delivery is not active yet. The Starter Pack URL and email provider must be configured first."
@@ -165,7 +182,7 @@ export default function Home() {
       </main>
 
       <footer className="landing-footer">
-        <Link href="/" className="logo"><span className="brand-mark" aria-hidden="true">学</span><span>Xuevia</span></Link>
+        <BrandLogo href="/" label="Xuevia home" />
         <span>A clearer path to real-life Chinese.</span>
       </footer>
     </div>

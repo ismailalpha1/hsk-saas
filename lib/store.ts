@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Lang } from "./words";
 import { Card, Recall, review } from "./srs";
 import { LessonCompletion } from "./course";
+import { errorText } from "./error-message";
 import { supabase } from "./supabase";
 
 const KEY = "hsk-state-v1";
@@ -195,8 +196,6 @@ type ReviewResultRow = {
   first_reviewed_at: string;
   last_reviewed_at: string;
 };
-const errorText = (error: unknown) => error instanceof Error ? error.message : String(error);
-
 export function useApp() {
   const [s, setS] = useState<State>(init);
   const [ready, setReady] = useState(false);
@@ -429,7 +428,7 @@ export function useApp() {
         p_rating: event.rating,
         p_event_id: event.eventId,
       });
-      if (error) throw error;
+      if (error) throw new Error(`Saving word progress failed: ${errorText(error)}`);
       const row = (Array.isArray(data) ? data[0] : data) as ReviewResultRow | null;
       if (!row) throw new Error("Review RPC returned no saved progress.");
       const serverCard: Card = {
@@ -448,7 +447,7 @@ export function useApp() {
           p_word_id: event.wordId,
           p_correct: event.correct,
         });
-        if (activityError) throw activityError;
+        if (activityError) throw new Error(`Recording review activity failed: ${errorText(activityError)}`);
       }
       setS(previous => ({
         ...previous,
@@ -457,6 +456,7 @@ export function useApp() {
           : previous.cards,
         pendingReviews: previous.pendingReviews.filter(item => item.eventId !== event.eventId),
       }));
+      setSyncError(previous => previous.startsWith("Could not sync review:") ? "" : previous);
     } catch (error) {
       setSyncError(`Could not sync review: ${errorText(error)}`);
     } finally {

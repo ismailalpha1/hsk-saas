@@ -8,6 +8,7 @@ import { useApp } from "@/lib/store";
 import {
   assessmentUnlocked,
   buildCourse,
+  isLessonComplete,
   lessonAvailability,
   nextRecommendedLesson,
 } from "@/lib/course";
@@ -38,7 +39,7 @@ export default function Journey() {
     return assessmentUnlocked(unit, unlocked, s.lessonProgress) && !s.lessonProgress[unit.assessmentId];
   });
   const completedLessons = course.reduce((sum, unit) =>
-    sum + unit.lessons.filter(lesson => Boolean(s.lessonProgress[lesson.id])).length, 0);
+    sum + unit.lessons.filter(lesson => isLessonComplete(s.lessonProgress[lesson.id])).length, 0);
   const totalLessons = course.reduce((sum, unit) => sum + unit.lessons.length, 0);
   const levelProgress = totalLessons ? Math.round(completedLessons / totalLessons * 100) : 0;
 
@@ -91,7 +92,7 @@ export default function Journey() {
             const levelWords = wordsByLevel[level] ?? [];
             const levelCourse = level === s.level ? course : buildCourse(level, levelWords);
             const lessonDone = levelCourse.reduce((sum, unit) =>
-              sum + unit.lessons.filter(lesson => Boolean(s.lessonProgress[lesson.id])).length, 0);
+              sum + unit.lessons.filter(lesson => isLessonComplete(s.lessonProgress[lesson.id])).length, 0);
             const lessons = levelCourse.reduce((sum, unit) => sum + unit.lessons.length, 0);
             const percent = lessons ? Math.round(lessonDone / lessons * 100) : 0;
             const available = levelWords.length > 0;
@@ -117,7 +118,7 @@ export default function Journey() {
                     {s.level === level && <div className="course-units">
                       {course.map((unit, unitIndex) => {
                         const unitUnlocked = unitIndex === 0 || Boolean(s.lessonProgress[course[unitIndex - 1].assessmentId]);
-                        const unitDone = unit.lessons.filter(lesson => Boolean(s.lessonProgress[lesson.id])).length;
+                        const unitDone = unit.lessons.filter(lesson => isLessonComplete(s.lessonProgress[lesson.id])).length;
                         const unitPercent = unit.lessons.length ? Math.round(unitDone / unit.lessons.length * 100) : 0;
                         const assessmentComplete = Boolean(s.lessonProgress[unit.assessmentId]);
                         const assessmentReady = assessmentUnlocked(unit, unitUnlocked, s.lessonProgress);
@@ -135,7 +136,7 @@ export default function Journey() {
                             {unit.lessons.map((lesson, lessonIndex) => {
                               const status = lessonAvailability(unit, lessonIndex, unitUnlocked, s.lessonProgress);
                               return <li className={`lesson-row lesson-${status}`} key={lesson.id}>
-                                <span className="lesson-number" aria-hidden="true">{s.lessonProgress[lesson.id] ? "✓" : lesson.number}</span>
+                                <span className="lesson-number" aria-hidden="true">{isLessonComplete(s.lessonProgress[lesson.id]) ? "✓" : lesson.number}</span>
                                 <div className="lesson-copy">
                                   <strong>{t.lesson} {lesson.number}</strong>
                                   <small>{lesson.wordIds.length} {t.wordCount}</small>

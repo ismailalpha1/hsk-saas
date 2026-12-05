@@ -4,9 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Header from "@/components/Header";
 import { T } from "@/lib/i18n";
 import { QuizMode, useApp } from "@/lib/store";
-import { assessmentUnlocked, buildCourse } from "@/lib/course";
+import { assessmentUnlocked, buildCourse, lessonAvailability, lessonPassed } from "@/lib/course";
 import { loadWords, speak, Word } from "@/lib/words";
 import { pinyinDistractors, sentenceTokens } from "@/lib/quiz";
+import sentencePractice from "@/data/sentence-practice.json";
 
 type Question = {
   word: Word;
@@ -49,14 +50,27 @@ function makeQuestion(word: Word, words: Word[], mode: QuizMode, sentence = "", 
   };
 }
 
-function makeQuestions(words: Word[], mode: QuizMode, lang: "en" | "ar" | "fr", useStarterSentence: boolean, limit = 10): Question[] {
+function makeQuestions(
+  words: Word[],
+  mode: QuizMode,
+  lang: "en" | "ar" | "fr",
+  useStarterSentence: boolean,
+  level: number,
+  limit = 10,
+): Question[] {
   if (mode === "sentence") {
     const examples = words.filter(word => word.exampleZh && word.examples?.[lang]);
-    if (examples.length) {
-      return shuffle(examples).slice(0, limit).map(word => makeQuestion(
+    const bankQuestions = sentencePractice
+      .filter(prompt => prompt.level === level)
+      .flatMap(prompt => {
+        const word = words.find(item => item.hanzi === prompt.anchor);
+        return word ? [makeQuestion(word, words, mode, prompt.sentence, prompt.translations[lang])] : [];
+      });
+    const exampleQuestions = examples.map(word => makeQuestion(
         word, words, mode, word.exampleZh ?? "", word.examples?.[lang] ?? "",
-      ));
-    }
+    ));
+    const availableQuestions = [...bankQuestions, ...exampleQuestions];
+    if (availableQuestions.length) return shuffle(availableQuestions).slice(0, limit);
     if (useStarterSentence) {
       const school = words.find(word => word.hanzi === "学校");
       return school ? [makeQuestion(school, words, mode, STARTER_SENTENCE)] : [];
@@ -87,6 +101,7 @@ export default function Quiz() {
   const [autoStartReady, setAutoStartReady] = useState(false);
   const [challengeId, setChallengeId] = useState<string | null>(null);
   const [assessmentId, setAssessmentId] = useState<string | null>(null);
+  const [courseLessonId, setCourseLessonId] = useState<string | null>(null);
   const [xpAtQuizStart, setXpAtQuizStart] = useState(s.xp);
   const [complete, setComplete] = useState(false);
   const [error, setError] = useState("");
@@ -114,10 +129,19 @@ export default function Quiz() {
     const step = params.get("daily");
     const challenge = params.get("challenge");
     const assessment = params.get("assessment");
+    const lesson = params.get("lesson");
     const assessmentCount = Number(params.get("count"));
     const mode = MODES.find(item => item === requestedMode);
     const count = Number(params.get("count"));
-    if (assessment) {
+    if (lesson) {
+      setCourseLessonId(lesson);
+      setAutoStart({
+        mode: "meaning",
+        count: 10,
+        step: null,
+        challengeId: null,
+      });
+    } else if (assessment) {
       setAssessmentId(assessment);
       setAutoStart({
         mode: "meaning",
@@ -158,14 +182,20 @@ export default function Quiz() {
   }, [complete, mode, score, questions.length, recordQuiz, dailyStep, challengeId]);
 
   useEffect(() => {
-    if (!complete || !assessmentId || assessmentRecorded.current) return;
+    if (!complete || !assessmentId || courseLessonId || assessmentRecorded.current) return;
     assessmentRecorded.current = true;
     completeLesson(assessmentId, { score, total: questions.length });
-  }, [assessmentId, complete, completeLesson, questions.length, score]);
+  }, [assessmentId, complete, completeLesson, courseLessonId, questions.length, score]);
+
+  useEffect(() => {
+    if (!complete || !courseLessonId || !lessonPassed(score, questions.length) || assessmentRecorded.current) return;
+    assessmentRecorded.current = true;
+    completeLesson(courseLessonId, { score, total: questions.length });
+  }, [complete, completeLesson, courseLessonId, questions.length, score]);
 
   const start = useCallback((selectedMode: QuizMode, count = 10, step: DailyStep | null = null, friendChallengeId: string | null = null) => {
     const questionCount = Math.max(1, Math.min(count, friendChallengeId ? 20 : 10));
-    const course = assessmentId ? buildCourse(s.level, words) : [];
+    const course = assessmentId || courseLessonId ? buildCourse(s.level, words) : [];
     const assessmentIndex = course.findIndex(unit => unit.assessmentId === assessmentId);
     const assessmentUnit = assessmentIndex >= 0 ? course[assessmentIndex] : undefined;
     const unitUnlocked = assessmentIndex === 0
@@ -174,10 +204,27 @@ export default function Quiz() {
       setError(t.locked);
       return;
     }
-    const questionWords = assessmentUnit
-      ? words.filter(word => assessmentUnit.wordIds.includes(word.id))
-      : words;
-    const nextQuestions = makeQuestions(questionWords, selectedMode, s.lang, useStarterSentence, questionCount)
+    const lessonEntry = course.flatMap((unit, unitIndex) => unit.lessons.map((lesson, lessonIndex) => ({
+      lesson, unit, unitIndex, lessonIndex,
+    }))).find(entry => entry.lesson.id === courseLessonId);
+    if (courseLessonId) {
+      if (!lessonEntry) {
+        setError(t.locked);
+        return;
+      }
+      const lessonUnitUnlocked = lessonEntry.unitIndex === 0
+        || Boolean(s.lessonProgress[course[lessonEntry.unitIndex - 1].assessmentId]);
+      if (lessonAvailability(lessonEntry.unit, lessonEntry.lessonIndex, lessonUnitUnlocked, s.lessonProgress) === "locked") {
+        setError(t.locked);
+        return;
+      }
+    }
+    const questionWords = lessonEntry
+      ? words.filter(word => lessonEntry.lesson.wordIds.includes(word.id))
+      : assessmentUnit
+        ? words.filter(word => assessmentUnit.wordIds.includes(word.id))
+        : words;
+    const nextQuestions = makeQuestions(questionWords, selectedMode, s.lang, useStarterSentence, s.level, questionCount)
       .slice(0, questionCount);
     if (nextQuestions.length < 1) return;
     setMode(selectedMode);
@@ -197,7 +244,7 @@ export default function Quiz() {
     setComplete(false);
     recorded.current = false;
     assessmentRecorded.current = false;
-  }, [assessmentId, words, s.level, s.lang, s.xp, s.lessonProgress, useStarterSentence, t.locked]);
+  }, [assessmentId, courseLessonId, words, s.level, s.lang, s.xp, s.lessonProgress, useStarterSentence, t.locked]);
 
   useEffect(() => {
     if (!autoStartReady || !autoStart || !words.length) return;
@@ -249,9 +296,40 @@ export default function Quiz() {
       ? current.filter(index => index !== tileIndex)
       : [...current, tileIndex]);
   };
+  const tryAnotherSentence = () => {
+    if (!question) return;
+    if (index + 1 < questions.length) {
+      advance();
+      return;
+    }
+    const seenSentences = new Set(questions.map(item => item.sentence));
+    const pool = makeQuestions(words, "sentence", s.lang, useStarterSentence, s.level, words.length + 10);
+    const nextQuestion = shuffle(pool.filter(item => !seenSentences.has(item.sentence)))[0]
+      ?? shuffle(pool.filter(item => item.sentence !== question.sentence))[0];
+    if (!nextQuestion) {
+      setComplete(true);
+      return;
+    }
+    setQuestions(current => [...current, nextQuestion]);
+    setQuestionLimit(value => value + 1);
+    setIndex(value => value + 1);
+    setPicked(null);
+    setSelectedTiles([]);
+    setSubmitted(false);
+    setAnswerCorrect(null);
+  };
   const choices = question && mode === "pinyin" ? question.pinyinOptions
     : question?.options.map(option => mode === "listening" ? option.hanzi : option.tr[meaningLanguage]) ?? [];
-  const hasStarterSentence = useStarterSentence || sentenceWords.length > 0;
+  const hasStarterSentence = useStarterSentence || sentenceWords.length > 0
+    || sentencePractice.some(prompt => prompt.level === s.level && words.some(word => word.hanzi === prompt.anchor));
+  const lessonPassedAttempt = courseLessonId ? lessonPassed(score, questions.length) : false;
+  const courseLessons = buildCourse(s.level, words).flatMap((unit, unitIndex) => unit.lessons.map((lesson, lessonIndex) => ({
+    lesson, unitIndex, lessonIndex, unit,
+  })));
+  const currentLessonEntry = courseLessons.find(entry => entry.lesson.id === courseLessonId);
+  const nextLesson = currentLessonEntry
+    ? currentLessonEntry.unit.lessons[currentLessonEntry.lessonIndex + 1]
+    : undefined;
 
   if (!ready) return <main className="loading-screen" aria-live="polite">…</main>;
   return (
@@ -260,7 +338,7 @@ export default function Quiz() {
       <main className="page-shell quiz-page">
         <section className="page-intro compact-intro">
           <p className="eyebrow">{t.quiz} · HSK {s.level}</p>
-          <h1>{assessmentId ? t.unitAssessment : t.selectMode}</h1>
+          <h1>{courseLessonId ? t.lessonCheck : assessmentId ? t.unitAssessment : t.selectMode}</h1>
           <p className="muted">{t.sub}</p>
         </section>
         {(syncError || error) && <p className="notice error-notice" role="status">{syncError || error}</p>}
@@ -277,15 +355,25 @@ export default function Quiz() {
                 <div><strong>{bestCombo}</strong><span>{t.combo}</span></div>
               </div>
               {challengeId && <p className="notice challenge-result-note">{t.challengeResultSent}</p>}
+              {courseLessonId && <p className={lessonPassedAttempt ? "feedback-success" : "feedback-error"} role="status">
+                {lessonPassedAttempt ? t.lessonPassed : t.lessonNeedsRetry}
+              </p>}
               <div className="hero-actions">
-                {!challengeId && <button className="btn on" onClick={() => mode && start(mode, questionLimit, dailyStep)}>{t.retry}</button>}
-                {assessmentId
+                {!challengeId && courseLessonId && !lessonPassedAttempt
+                  ? <button className="btn on" onClick={() => start("meaning", questionLimit)}>{t.retryLesson}</button>
+                  : !challengeId && !courseLessonId
+                    ? <button className="btn on" onClick={() => mode && start(mode, questionLimit, dailyStep)}>{t.retry}</button>
+                    : null}
+                {courseLessonId && lessonPassedAttempt && nextLesson
+                  ? <Link className="btn on" href={`/learn?lesson=${encodeURIComponent(nextLesson.id)}`}>{t.nextLesson}</Link>
+                  : null}
+                {assessmentId || courseLessonId
                   ? <Link className="btn" href="/journey">{t.journey}</Link>
-                  : <button className="btn" onClick={() => setMode(null)}>{t.selectMode}</button>}
+                  : !courseLessonId && <button className="btn" onClick={() => setMode(null)}>{t.selectMode}</button>}
                 {challengeId && <Link className="btn" href="/social">{t.friends}</Link>}
               </div>
             </section>
-          ) : !mode && assessmentId ? (
+          ) : !mode && (assessmentId || courseLessonId) ? (
             <section className="panel empty-state">
               <p className="notice" role="status">{error || t.locked}</p>
               <Link className="btn" href="/journey">{t.journey}</Link>
@@ -306,7 +394,7 @@ export default function Quiz() {
           ) : question ? (
             <section className="quiz-session">
               <div className="quiz-session-top">
-                {assessmentId
+                {assessmentId || courseLessonId
                   ? <Link className="text-button" href="/journey">← {t.journey}</Link>
                   : <button className="text-button" onClick={() => setMode(null)}>← {t.selectMode}</button>}
                 <span>{t.question} {index + 1} / {questions.length}</span>
@@ -351,7 +439,9 @@ export default function Quiz() {
                 </p>}
                 <div className="question-actions">
                   {!submitted ? <button className="btn on" disabled={mode === "sentence" ? selectedTiles.length === 0 : picked === null} onClick={submit}>{t.submit}</button>
-                    : <button className="btn on" onClick={advance}>{index + 1 === questions.length ? t.finish : t.next}</button>}
+                    : <button className="btn on" onClick={mode === "sentence" && !answerCorrect ? tryAnotherSentence : advance}>
+                      {mode === "sentence" && !answerCorrect ? t.tryAnotherSentence : index + 1 === questions.length ? t.finish : t.next}
+                    </button>}
                 </div>
               </article>
               <p className="score-line">{t.score}: {score}</p>

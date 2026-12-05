@@ -10,7 +10,9 @@ export default function LeadCaptureForm({ enabled }: { enabled: boolean }) {
   const [failed, setFailed] = useState(false);
 
   if (!enabled) {
-    return <p className="lead-status notice" role="status">Starter Pack requests are temporarily unavailable.</p>;
+    return <p className="lead-status notice" role="status">
+      Email copies are temporarily unavailable. The PDF can be downloaded directly above.
+    </p>;
   }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {

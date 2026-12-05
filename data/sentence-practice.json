@@ -1,0 +1,266 @@
+[
+  {
+    "level": 1,
+    "anchor": "学校",
+    "sentence": "我今天去学校。",
+    "pinyin": "Wǒ jīntiān qù xuéxiào.",
+    "translations": {
+      "en": "I am going to school today.",
+      "fr": "Je vais à l’école aujourd’hui.",
+      "ar": "سأذهب إلى المدرسة اليوم."
+    }
+  },
+  {
+    "level": 1,
+    "anchor": "早上",
+    "sentence": "妈妈早上喝水。",
+    "pinyin": "Māma zǎoshang hē shuǐ.",
+    "translations": {
+      "en": "Mom drinks water in the morning.",
+      "fr": "Maman boit de l’eau le matin.",
+      "ar": "تشرب أمي الماء في الصباح."
+    }
+  },
+  {
+    "level": 1,
+    "anchor": "家",
+    "sentence": "他在家看书。",
+    "pinyin": "Tā zài jiā kàn shū.",
+    "translations": {
+      "en": "He reads at home.",
+      "fr": "Il lit à la maison.",
+      "ar": "هو يقرأ في المنزل."
+    }
+  },
+  {
+    "level": 1,
+    "anchor": "米饭",
+    "sentence": "我喜欢吃米饭。",
+    "pinyin": "Wǒ xǐhuan chī mǐfàn.",
+    "translations": {
+      "en": "I like eating rice.",
+      "fr": "J’aime manger du riz.",
+      "ar": "أحب أكل الأرز."
+    }
+  },
+  {
+    "level": 1,
+    "anchor": "明天",
+    "sentence": "明天我去学校。",
+    "pinyin": "Míngtiān wǒ qù xuéxiào.",
+    "translations": {
+      "en": "I am going to school tomorrow.",
+      "fr": "Je vais à l’école demain.",
+      "ar": "سأذهب إلى المدرسة غدًا."
+    }
+  },
+  {
+    "level": 1,
+    "anchor": "现在",
+    "sentence": "现在我想喝水。",
+    "pinyin": "Xiànzài wǒ xiǎng hē shuǐ.",
+    "translations": {
+      "en": "I want to drink water now.",
+      "fr": "Je veux boire de l’eau maintenant.",
+      "ar": "أريد أن أشرب الماء الآن."
+    }
+  },
+  {
+    "level": 2,
+    "anchor": "公交车",
+    "sentence": "我坐公交车去学校。",
+    "pinyin": "Wǒ zuò gōngjiāochē qù xuéxiào.",
+    "translations": {
+      "en": "I take the bus to school.",
+      "fr": "Je prends le bus pour aller à l’école.",
+      "ar": "أذهب إلى المدرسة بالحافلة."
+    }
+  },
+  {
+    "level": 2,
+    "anchor": "药店",
+    "sentence": "你什么时候去药店？",
+    "pinyin": "Nǐ shénme shíhou qù yàodiàn?",
+    "translations": {
+      "en": "When are you going to the pharmacy?",
+      "fr": "Quand vas-tu à la pharmacie ?",
+      "ar": "متى ستذهب إلى الصيدلية؟"
+    }
+  },
+  {
+    "level": 2,
+    "anchor": "足球",
+    "sentence": "我们周末一起踢足球。",
+    "pinyin": "Wǒmen zhōumò yìqǐ tī zúqiú.",
+    "translations": {
+      "en": "We play football together on the weekend.",
+      "fr": "Nous jouons au football ensemble le week-end.",
+      "ar": "نلعب كرة القدم معًا في عطلة نهاية الأسبوع."
+    }
+  },
+  {
+    "level": 2,
+    "anchor": "车站",
+    "sentence": "从这里到车站远吗？",
+    "pinyin": "Cóng zhèlǐ dào chēzhàn yuǎn ma?",
+    "translations": {
+      "en": "Is it far from here to the station?",
+      "fr": "Est-ce loin d’ici jusqu’à la gare ?",
+      "ar": "هل المحطة بعيدة من هنا؟"
+    }
+  },
+  {
+    "level": 2,
+    "anchor": "教室",
+    "sentence": "教室里有很多学生。",
+    "pinyin": "Jiàoshì lǐ yǒu hěn duō xuésheng.",
+    "translations": {
+      "en": "There are many students in the classroom.",
+      "fr": "Il y a beaucoup d’élèves dans la salle de classe.",
+      "ar": "يوجد طلاب كثيرون في الفصل."
+    }
+  },
+  {
+    "level": 2,
+    "anchor": "门票",
+    "sentence": "请给我一张门票。",
+    "pinyin": "Qǐng gěi wǒ yì zhāng ménpiào.",
+    "translations": {
+      "en": "Please give me one ticket.",
+      "fr": "Donnez-moi un billet, s’il vous plaît.",
+      "ar": "من فضلك أعطني تذكرة واحدة."
+    }
+  },
+  {
+    "level": 3,
+    "anchor": "如果",
+    "sentence": "如果下雨，我们就坐公交车去医院。",
+    "pinyin": "Rúguǒ xiàyǔ, wǒmen jiù zuò gōngjiāochē qù yīyuàn.",
+    "translations": {
+      "en": "If it rains, we will take the bus to the hospital.",
+      "fr": "S’il pleut, nous prendrons le bus pour aller à l’hôpital.",
+      "ar": "إذا هطل المطر، فسنذهب إلى المستشفى بالحافلة."
+    }
+  },
+  {
+    "level": 3,
+    "anchor": "认真",
+    "sentence": "我在图书馆认真复习功课。",
+    "pinyin": "Wǒ zài túshūguǎn rènzhēn fùxí gōngkè.",
+    "translations": {
+      "en": "I carefully review my lessons in the library.",
+      "fr": "Je révise sérieusement mes leçons à la bibliothèque.",
+      "ar": "أراجع دروسي بجدية في المكتبة."
+    }
+  },
+  {
+    "level": 3,
+    "anchor": "比赛",
+    "sentence": "因为他忘了时间，所以没有参加比赛。",
+    "pinyin": "Yīnwèi tā wàng le shíjiān, suǒyǐ méiyǒu cānjiā bǐsài.",
+    "translations": {
+      "en": "Because he forgot the time, he did not take part in the competition.",
+      "fr": "Comme il a oublié l’heure, il n’a pas participé à la compétition.",
+      "ar": "لأنه نسي الوقت، لم يشارك في المسابقة."
+    }
+  },
+  {
+    "level": 3,
+    "anchor": "检查",
+    "sentence": "你应该先检查这个问题。",
+    "pinyin": "Nǐ yīnggāi xiān jiǎnchá zhège wèntí.",
+    "translations": {
+      "en": "You should check this problem first.",
+      "fr": "Tu devrais d’abord vérifier ce problème.",
+      "ar": "ينبغي أن تتحقق من هذه المشكلة أولًا."
+    }
+  },
+  {
+    "level": 3,
+    "anchor": "决定",
+    "sentence": "我们决定去附近的公园散步。",
+    "pinyin": "Wǒmen juédìng qù fùjìn de gōngyuán sànbù.",
+    "translations": {
+      "en": "We decided to take a walk in a nearby park.",
+      "fr": "Nous avons décidé de nous promener dans un parc voisin.",
+      "ar": "قررنا التنزه في حديقة قريبة."
+    }
+  },
+  {
+    "level": 3,
+    "anchor": "终于",
+    "sentence": "我终于找到我的手机了。",
+    "pinyin": "Wǒ zhōngyú zhǎodào wǒ de shǒujī le.",
+    "translations": {
+      "en": "I finally found my phone.",
+      "fr": "J’ai enfin retrouvé mon téléphone.",
+      "ar": "وجدت هاتفي أخيرًا."
+    }
+  },
+  {
+    "level": 4,
+    "anchor": "安排",
+    "sentence": "请你安排明天的会议。",
+    "pinyin": "Qǐng nǐ ānpái míngtiān de huìyì.",
+    "translations": {
+      "en": "Please arrange tomorrow’s meeting.",
+      "fr": "Merci d’organiser la réunion de demain.",
+      "ar": "يرجى ترتيب اجتماع الغد."
+    }
+  },
+  {
+    "level": 4,
+    "anchor": "毕业",
+    "sentence": "她大学毕业以后想去中国旅行。",
+    "pinyin": "Tā dàxué bìyè yǐhòu xiǎng qù Zhōngguó lǚxíng.",
+    "translations": {
+      "en": "She wants to travel to China after graduating from university.",
+      "fr": "Elle veut voyager en Chine après avoir obtenu son diplôme universitaire.",
+      "ar": "تريد السفر إلى الصين بعد تخرجها من الجامعة."
+    }
+  },
+  {
+    "level": 4,
+    "anchor": "经验",
+    "sentence": "我有一些工作经验。",
+    "pinyin": "Wǒ yǒu yìxiē gōngzuò jīngyàn.",
+    "translations": {
+      "en": "I have some work experience.",
+      "fr": "J’ai un peu d’expérience professionnelle.",
+      "ar": "لدي بعض الخبرة في العمل."
+    }
+  },
+  {
+    "level": 4,
+    "anchor": "表示",
+    "sentence": "经理表示这个计划很好。",
+    "pinyin": "Jīnglǐ biǎoshì zhège jìhuà hěn hǎo.",
+    "translations": {
+      "en": "The manager said this plan is very good.",
+      "fr": "Le responsable a indiqué que ce plan est très bon.",
+      "ar": "قال المدير إن هذه الخطة جيدة جدًا."
+    }
+  },
+  {
+    "level": 4,
+    "anchor": "按时",
+    "sentence": "请按时参加今天的会议。",
+    "pinyin": "Qǐng ànshí cānjiā jīntiān de huìyì.",
+    "translations": {
+      "en": "Please attend today’s meeting on time.",
+      "fr": "Merci d’assister à la réunion d’aujourd’hui à l’heure.",
+      "ar": "يرجى حضور اجتماع اليوم في موعده."
+    }
+  },
+  {
+    "level": 4,
+    "anchor": "改变",
+    "sentence": "改变学习方式需要一点时间。",
+    "pinyin": "Gǎibiàn xuéxí fāngshì xūyào yìdiǎn shíjiān.",
+    "translations": {
+      "en": "Changing your way of learning takes a little time.",
+      "fr": "Changer sa façon d’apprendre demande un peu de temps.",
+      "ar": "يحتاج تغيير أسلوب التعلّم إلى بعض الوقت."
+    }
+  }
+]

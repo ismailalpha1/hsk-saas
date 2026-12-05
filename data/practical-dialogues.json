@@ -562,5 +562,233 @@
       "pinyin": "Wǒ zài dàxué xuéxí Hànyǔ.",
       "translations": { "en": "I study Chinese at the university.", "fr": "J'étudie le chinois à l'université.", "ar": "أدرس اللغة الصينية في الجامعة." }
     }
+  },
+  {
+    "id": "at-the-pharmacy",
+    "level": 2,
+    "title": { "en": "At the pharmacy", "fr": "À la pharmacie", "ar": "في الصيدلية" },
+    "situation": { "en": "Asking for medicine", "fr": "Demander un médicament", "ar": "السؤال عن دواء" },
+    "context": { "en": "A customer tells a pharmacist they feel unwell and asks for help.", "fr": "Une cliente explique au pharmacien qu’elle ne se sent pas bien et demande de l’aide.", "ar": "يخبر زبون الصيدلي بأنه لا يشعر بأنه بخير ويطلب المساعدة." },
+    "speakers": {
+      "customer": { "zh": "顾客", "en": "Customer", "fr": "Cliente", "ar": "الزبون" },
+      "pharmacist": { "zh": "药店工作人员", "en": "Pharmacist", "fr": "Pharmacien", "ar": "الصيدلي" }
+    },
+    "lines": [
+      { "speaker": "customer", "zh": "请问，药店在哪儿？", "pinyin": "Qǐngwèn, yàodiàn zài nǎr?", "translations": { "en": "Excuse me, where is the pharmacy?", "fr": "Excusez-moi, où est la pharmacie ?", "ar": "لو سمحت، أين الصيدلية؟" } },
+      { "speaker": "pharmacist", "zh": "就在前面，左边。", "pinyin": "Jiù zài qiánmiàn, zuǒbian.", "translations": { "en": "It is just ahead, on the left.", "fr": "Elle est juste devant, à gauche.", "ar": "إنها أمامك مباشرة، على اليسار." } },
+      { "speaker": "customer", "zh": "我身体不太舒服，想买药。", "pinyin": "Wǒ shēntǐ bú tài shūfu, xiǎng mǎi yào.", "translations": { "en": "I do not feel very well and would like to buy some medicine.", "fr": "Je ne me sens pas très bien et je voudrais acheter un médicament.", "ar": "لا أشعر بأنني بخير، وأريد شراء دواء." } },
+      { "speaker": "pharmacist", "zh": "好的。买药以后早点回家休息。", "pinyin": "Hǎo de. Mǎi yào yǐhòu zǎodiǎn huí jiā xiūxi.", "translations": { "en": "All right. After buying the medicine, go home and rest early.", "fr": "D’accord. Après l’achat, rentrez tôt chez vous et reposez-vous.", "ar": "حسنًا. بعد شراء الدواء، عُد إلى المنزل مبكرًا واسترح." } }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "药店", "pinyin": "yàodiàn", "translations": { "en": "pharmacy", "fr": "pharmacie", "ar": "صيدلية" } },
+      { "hanzi": "身体", "pinyin": "shēntǐ", "translations": { "en": "body; health", "fr": "corps; santé", "ar": "الجسم؛ الصحة" } },
+      { "hanzi": "药", "pinyin": "yào", "translations": { "en": "medicine", "fr": "médicament", "ar": "دواء" } },
+      { "hanzi": "休息", "pinyin": "xiūxi", "translations": { "en": "to rest", "fr": "se reposer", "ar": "يرتاح" } }
+    ],
+    "comprehension": {
+      "question": { "en": "What does the customer want to buy?", "fr": "Que veut acheter la cliente ?", "ar": "ماذا يريد الزبون أن يشتري؟" },
+      "choices": [
+        { "translations": { "en": "Medicine", "fr": "Un médicament", "ar": "دواء" }, "correct": true },
+        { "translations": { "en": "A train ticket", "fr": "Un billet de train", "ar": "تذكرة قطار" }, "correct": false },
+        { "translations": { "en": "A schoolbag", "fr": "Un cartable", "ar": "حقيبة مدرسية" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “I do not feel well.”", "fr": "Construisez : « Je ne me sens pas bien. »", "ar": "رتّب الكلمات لتكوين: «لا أشعر بأنني بخير»." },
+      "tokens": ["我", "身体", "不", "舒服", "。"],
+      "answerZh": "我身体不舒服。",
+      "pinyin": "Wǒ shēntǐ bù shūfu.",
+      "translations": { "en": "I do not feel well.", "fr": "Je ne me sens pas bien.", "ar": "لا أشعر بأنني بخير." }
+    }
+  },
+  {
+    "id": "buying-a-train-ticket",
+    "level": 2,
+    "title": { "en": "Buying a train ticket", "fr": "Acheter un billet de train", "ar": "شراء تذكرة قطار" },
+    "situation": { "en": "Asking about a train time", "fr": "Demander l’heure d’un train", "ar": "السؤال عن موعد القطار" },
+    "context": { "en": "A traveler checks the departure time and buys a ticket at the station.", "fr": "Une voyageuse vérifie l’heure de départ et achète un billet à la gare.", "ar": "يسأل مسافر عن موعد المغادرة ويشتري تذكرة في المحطة." },
+    "speakers": {
+      "traveler": { "zh": "旅客", "en": "Traveler", "fr": "Voyageuse", "ar": "المسافر" },
+      "clerk": { "zh": "售票员", "en": "Ticket clerk", "fr": "Agent de billetterie", "ar": "موظف التذاكر" }
+    },
+    "lines": [
+      { "speaker": "traveler", "zh": "请问，去北京的火车几点出发？", "pinyin": "Qǐngwèn, qù Běijīng de huǒchē jǐ diǎn chūfā?", "translations": { "en": "Excuse me, what time does the train to Beijing leave?", "fr": "Excusez-moi, à quelle heure part le train pour Pékin ?", "ar": "لو سمحت، متى يغادر القطار إلى بكين؟" } },
+      { "speaker": "clerk", "zh": "下午三点。", "pinyin": "Xiàwǔ sān diǎn.", "translations": { "en": "At three in the afternoon.", "fr": "À quinze heures.", "ar": "الساعة الثالثة بعد الظهر." } },
+      { "speaker": "traveler", "zh": "我现在可以买票吗？", "pinyin": "Wǒ xiànzài kěyǐ mǎi piào ma?", "translations": { "en": "Can I buy a ticket now?", "fr": "Puis-je acheter un billet maintenant ?", "ar": "هل يمكنني شراء تذكرة الآن؟" } },
+      { "speaker": "clerk", "zh": "可以，请在这儿等一下。", "pinyin": "Kěyǐ, qǐng zài zhèr děng yíxià.", "translations": { "en": "Yes. Please wait here for a moment.", "fr": "Oui. Veuillez attendre ici un instant.", "ar": "نعم، من فضلك انتظر هنا قليلًا." } }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "火车站", "pinyin": "huǒchēzhàn", "translations": { "en": "train station", "fr": "gare", "ar": "محطة قطار" } },
+      { "hanzi": "票", "pinyin": "piào", "translations": { "en": "ticket", "fr": "billet", "ar": "تذكرة" } },
+      { "hanzi": "时间", "pinyin": "shíjiān", "translations": { "en": "time", "fr": "heure; temps", "ar": "الوقت" } },
+      { "hanzi": "等", "pinyin": "děng", "translations": { "en": "to wait", "fr": "attendre", "ar": "ينتظر" } }
+    ],
+    "comprehension": {
+      "question": { "en": "When does the train leave?", "fr": "Quand le train part-il ?", "ar": "متى يغادر القطار؟" },
+      "choices": [
+        { "translations": { "en": "At three in the afternoon", "fr": "À quinze heures", "ar": "الساعة الثالثة بعد الظهر" }, "correct": true },
+        { "translations": { "en": "At seven in the morning", "fr": "À sept heures du matin", "ar": "الساعة السابعة صباحًا" }, "correct": false },
+        { "translations": { "en": "At nine in the evening", "fr": "À vingt et une heures", "ar": "الساعة التاسعة مساءً" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “I want to buy a ticket.”", "fr": "Construisez : « Je veux acheter un billet. »", "ar": "رتّب الكلمات لتكوين: «أريد شراء تذكرة»." },
+      "tokens": ["我", "想", "买", "票", "。"],
+      "answerZh": "我想买票。",
+      "pinyin": "Wǒ xiǎng mǎi piào.",
+      "translations": { "en": "I want to buy a ticket.", "fr": "Je veux acheter un billet.", "ar": "أريد شراء تذكرة." }
+    }
+  },
+  {
+    "id": "finding-a-lost-phone",
+    "level": 2,
+    "title": { "en": "Finding a lost phone", "fr": "Retrouver un téléphone perdu", "ar": "البحث عن هاتف مفقود" },
+    "situation": { "en": "Asking a friend for help", "fr": "Demander de l’aide à un ami", "ar": "طلب المساعدة من صديق" },
+    "context": { "en": "A student cannot find their phone and retraces their steps with a friend.", "fr": "Une étudiante ne trouve plus son téléphone et revient sur ses pas avec une amie.", "ar": "لا يجد طالب هاتفه، فيبحث عنه مع صديقه." },
+    "speakers": {
+      "student": { "zh": "学生", "en": "Student", "fr": "Étudiante", "ar": "الطالب" },
+      "friend": { "zh": "朋友", "en": "Friend", "fr": "Amie", "ar": "الصديق" }
+    },
+    "lines": [
+      { "speaker": "student", "zh": "我的手机不见了。", "pinyin": "Wǒ de shǒujī bú jiàn le.", "translations": { "en": "My phone is missing.", "fr": "Mon téléphone a disparu.", "ar": "هاتفي غير موجود." } },
+      { "speaker": "friend", "zh": "你在哪儿用手机？", "pinyin": "Nǐ zài nǎr yòng shǒujī?", "translations": { "en": "Where did you use your phone?", "fr": "Où as-tu utilisé ton téléphone ?", "ar": "أين استخدمت هاتفك؟" } },
+      { "speaker": "student", "zh": "我刚才在教室，后来回家了。", "pinyin": "Wǒ gāngcái zài jiàoshì, hòulái huí jiā le.", "translations": { "en": "I was in the classroom just now, then I went home.", "fr": "J’étais en classe tout à l’heure, puis je suis rentré chez moi.", "ar": "كنت في الصف قبل قليل، ثم عدت إلى المنزل." } },
+      { "speaker": "friend", "zh": "我们一起回去找吧。", "pinyin": "Wǒmen yìqǐ huíqù zhǎo ba.", "translations": { "en": "Let’s go back and look for it together.", "fr": "Retournons le chercher ensemble.", "ar": "لنعد ونبحث عنه معًا." } }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "手机", "pinyin": "shǒujī", "translations": { "en": "mobile phone", "fr": "téléphone portable", "ar": "هاتف محمول" } },
+      { "hanzi": "教室", "pinyin": "jiàoshì", "translations": { "en": "classroom", "fr": "salle de classe", "ar": "غرفة الصف" } },
+      { "hanzi": "回去", "pinyin": "huíqù", "translations": { "en": "to go back", "fr": "retourner", "ar": "يعود إلى هناك" } },
+      { "hanzi": "找", "pinyin": "zhǎo", "translations": { "en": "to look for", "fr": "chercher", "ar": "يبحث عن" } }
+    ],
+    "comprehension": {
+      "question": { "en": "Where was the student just before going home?", "fr": "Où était l’étudiante avant de rentrer chez elle ?", "ar": "أين كان الطالب قبل العودة إلى المنزل؟" },
+      "choices": [
+        { "translations": { "en": "In the classroom", "fr": "En classe", "ar": "في غرفة الصف" }, "correct": true },
+        { "translations": { "en": "At the station", "fr": "À la gare", "ar": "في المحطة" }, "correct": false },
+        { "translations": { "en": "At the pharmacy", "fr": "À la pharmacie", "ar": "في الصيدلية" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “Let’s look for my phone.”", "fr": "Construisez : « Cherchons mon téléphone. »", "ar": "رتّب الكلمات لتكوين: «لنبحث عن هاتفي»." },
+      "tokens": ["我们", "找", "我的", "手机", "吧", "。"],
+      "answerZh": "我们找我的手机吧。",
+      "pinyin": "Wǒmen zhǎo wǒ de shǒujī ba.",
+      "translations": { "en": "Let’s look for my phone.", "fr": "Cherchons mon téléphone.", "ar": "لنبحث عن هاتفي." }
+    }
+  },
+  {
+    "id": "at-the-doctors",
+    "level": 3,
+    "title": { "en": "At the doctor’s", "fr": "Chez le médecin", "ar": "عند الطبيب" },
+    "situation": { "en": "Describing how you feel", "fr": "Décrire son état de santé", "ar": "وصف الحالة الصحية" },
+    "context": { "en": "A patient explains a recent problem and asks what to do next.", "fr": "Un patient explique un problème récent et demande quoi faire ensuite.", "ar": "يشرح مريض مشكلة صحية حديثة ويسأل عمّا ينبغي فعله." },
+    "speakers": {
+      "patient": { "zh": "病人", "en": "Patient", "fr": "Patient", "ar": "المريض" },
+      "doctor": { "zh": "医生", "en": "Doctor", "fr": "Médecin", "ar": "الطبيب" }
+    },
+    "lines": [
+      { "speaker": "doctor", "zh": "你最近觉得怎么样？", "pinyin": "Nǐ zuìjìn juéde zěnmeyàng?", "translations": { "en": "How have you been feeling recently?", "fr": "Comment vous sentez-vous ces derniers temps ?", "ar": "كيف تشعر في الفترة الأخيرة؟" } },
+      { "speaker": "patient", "zh": "我最近不太舒服，还有一点儿头疼。", "pinyin": "Wǒ zuìjìn bú tài shūfu, hái yǒu yìdiǎnr tóuténg.", "translations": { "en": "I have not felt very well recently, and I have a slight headache.", "fr": "Je ne me sens pas très bien ces derniers temps et j’ai un léger mal de tête.", "ar": "لا أشعر بأنني بخير مؤخرًا، وأعاني أيضًا من صداع بسيط." } },
+      { "speaker": "doctor", "zh": "我先给你检查一下。", "pinyin": "Wǒ xiān gěi nǐ jiǎnchá yíxià.", "translations": { "en": "I’ll examine you first.", "fr": "Je vais d’abord vous examiner.", "ar": "سأفحصك أولًا." } },
+      { "speaker": "doctor", "zh": "今天回家休息，如果还是不舒服，再来看我。", "pinyin": "Jīntiān huí jiā xiūxi, rúguǒ háishi bú shūfu, zài lái kàn wǒ.", "translations": { "en": "Go home and rest today. If you still feel unwell, come see me again.", "fr": "Rentrez vous reposer aujourd’hui. Si vous ne vous sentez toujours pas bien, revenez me voir.", "ar": "عُد إلى المنزل واسترح اليوم. إذا لم تتحسن، فعد لزيارتي." } }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "最近", "pinyin": "zuìjìn", "translations": { "en": "recently", "fr": "récemment", "ar": "مؤخرًا" } },
+      { "hanzi": "检查", "pinyin": "jiǎnchá", "translations": { "en": "to examine; check", "fr": "examiner; vérifier", "ar": "يفحص؛ يتحقق" } },
+      { "hanzi": "应该", "pinyin": "yīnggāi", "translations": { "en": "should; ought to", "fr": "devoir; il faudrait", "ar": "ينبغي؛ يجب" } },
+      { "hanzi": "医院", "pinyin": "yīyuàn", "translations": { "en": "hospital", "fr": "hôpital", "ar": "مستشفى" } }
+    ],
+    "comprehension": {
+      "question": { "en": "What does the doctor ask the patient to do today?", "fr": "Que demande le médecin au patient de faire aujourd’hui ?", "ar": "ماذا يطلب الطبيب من المريض أن يفعل اليوم؟" },
+      "choices": [
+        { "translations": { "en": "Go home and rest", "fr": "Rentrer et se reposer", "ar": "العودة إلى المنزل والراحة" }, "correct": true },
+        { "translations": { "en": "Go to work", "fr": "Aller travailler", "ar": "الذهاب إلى العمل" }, "correct": false },
+        { "translations": { "en": "Take a train", "fr": "Prendre le train", "ar": "ركوب القطار" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “I should go to the hospital.”", "fr": "Construisez : « Je devrais aller à l’hôpital. »", "ar": "رتّب الكلمات لتكوين: «ينبغي أن أذهب إلى المستشفى»." },
+      "tokens": ["我", "应该", "去", "医院", "。"],
+      "answerZh": "我应该去医院。",
+      "pinyin": "Wǒ yīnggāi qù yīyuàn.",
+      "translations": { "en": "I should go to the hospital.", "fr": "Je devrais aller à l’hôpital.", "ar": "ينبغي أن أذهب إلى المستشفى." }
+    }
+  },
+  {
+    "id": "preparing-for-an-exam",
+    "level": 3,
+    "title": { "en": "Preparing for an exam", "fr": "Préparer un examen", "ar": "الاستعداد لامتحان" },
+    "situation": { "en": "Studying together at the library", "fr": "Étudier ensemble à la bibliothèque", "ar": "الدراسة معًا في المكتبة" },
+    "context": { "en": "Two classmates discuss how they are preparing for an upcoming exam.", "fr": "Deux camarades discutent de leur préparation à un examen à venir.", "ar": "يتحدث زميلان عن استعدادهما لامتحان قادم." },
+    "speakers": {
+      "classmateA": { "zh": "同学A", "en": "Classmate A", "fr": "Camarade A", "ar": "الزميل الأول" },
+      "classmateB": { "zh": "同学B", "en": "Classmate B", "fr": "Camarade B", "ar": "الزميل الثاني" }
+    },
+    "lines": [
+      { "speaker": "classmateA", "zh": "你最近怎么每天都来图书馆？", "pinyin": "Nǐ zuìjìn zěnme měitiān dōu lái túshūguǎn?", "translations": { "en": "Why have you been coming to the library every day recently?", "fr": "Pourquoi viens-tu tous les jours à la bibliothèque ces derniers temps ?", "ar": "لماذا تأتي إلى المكتبة كل يوم مؤخرًا؟" } },
+      { "speaker": "classmateB", "zh": "我下星期有考试，正在认真复习。", "pinyin": "Wǒ xià xīngqī yǒu kǎoshì, zhèngzài rènzhēn fùxí.", "translations": { "en": "I have an exam next week and am reviewing carefully.", "fr": "J’ai un examen la semaine prochaine et je révise sérieusement.", "ar": "لدي امتحان الأسبوع القادم، وأراجع بجد." } },
+      { "speaker": "classmateA", "zh": "你准备得怎么样了？", "pinyin": "Nǐ zhǔnbèi de zěnmeyàng le?", "translations": { "en": "How is your preparation going?", "fr": "Comment se passent tes révisions ?", "ar": "كيف تسير استعداداتك؟" } },
+      { "speaker": "classmateB", "zh": "我已经复习完了，今天想再看一遍。", "pinyin": "Wǒ yǐjīng fùxí wán le, jīntiān xiǎng zài kàn yí biàn.", "translations": { "en": "I have finished reviewing, but I want to go over it once more today.", "fr": "J’ai terminé mes révisions, mais je veux encore tout revoir aujourd’hui.", "ar": "أنهيت المراجعة، لكنني أريد أن أراجع مرة أخرى اليوم." } }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "图书馆", "pinyin": "túshūguǎn", "translations": { "en": "library", "fr": "bibliothèque", "ar": "مكتبة" } },
+      { "hanzi": "复习", "pinyin": "fùxí", "translations": { "en": "to review; revise", "fr": "réviser", "ar": "يراجع" } },
+      { "hanzi": "认真", "pinyin": "rènzhēn", "translations": { "en": "careful; serious", "fr": "sérieux; attentif", "ar": "جدي؛ منتبه" } },
+      { "hanzi": "考试", "pinyin": "kǎoshì", "translations": { "en": "exam", "fr": "examen", "ar": "اختبار" } }
+    ],
+    "comprehension": {
+      "question": { "en": "Why is the classmate studying at the library?", "fr": "Pourquoi le camarade étudie-t-il à la bibliothèque ?", "ar": "لماذا يدرس الزميل في المكتبة؟" },
+      "choices": [
+        { "translations": { "en": "There is an exam next week", "fr": "Il a un examen la semaine prochaine", "ar": "لديه امتحان الأسبوع القادم" }, "correct": true },
+        { "translations": { "en": "They are meeting a friend", "fr": "Il retrouve un ami", "ar": "سيلتقي صديقًا" }, "correct": false },
+        { "translations": { "en": "The library is near home", "fr": "La bibliothèque est près de chez lui", "ar": "المكتبة قريبة من منزله" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “We are reviewing at the library.”", "fr": "Construisez : « Nous révisons à la bibliothèque. »", "ar": "رتّب الكلمات لتكوين: «نراجع في المكتبة»." },
+      "tokens": ["我们", "在", "图书馆", "复习", "。"],
+      "answerZh": "我们在图书馆复习。",
+      "pinyin": "Wǒmen zài túshūguǎn fùxí.",
+      "translations": { "en": "We are reviewing at the library.", "fr": "Nous révisons à la bibliothèque.", "ar": "نراجع في المكتبة." }
+    }
+  },
+  {
+    "id": "planning-a-weekend-trip",
+    "level": 3,
+    "title": { "en": "Planning a weekend trip", "fr": "Organiser une sortie le week-end", "ar": "التخطيط لرحلة نهاية الأسبوع" },
+    "situation": { "en": "Choosing where to go together", "fr": "Choisir ensemble où aller", "ar": "اختيار مكان للذهاب إليه معًا" },
+    "context": { "en": "Friends compare a few ideas and decide how to spend the weekend.", "fr": "Des amis comparent quelques idées et décident comment passer le week-end.", "ar": "يقارن أصدقاء بعض الأفكار ويقررون كيف يقضون عطلة نهاية الأسبوع." },
+    "speakers": {
+      "friendA": { "zh": "朋友A", "en": "Friend A", "fr": "Ami A", "ar": "الصديق الأول" },
+      "friendB": { "zh": "朋友B", "en": "Friend B", "fr": "Ami B", "ar": "الصديق الثاني" }
+    },
+    "lines": [
+      { "speaker": "friendA", "zh": "周末你想去哪儿？", "pinyin": "Zhōumò nǐ xiǎng qù nǎr?", "translations": { "en": "Where would you like to go this weekend?", "fr": "Où voudrais-tu aller ce week-end ?", "ar": "إلى أين تريد أن تذهب في نهاية الأسبوع؟" } },
+      { "speaker": "friendB", "zh": "我想去附近的公园，但是还没决定。", "pinyin": "Wǒ xiǎng qù fùjìn de gōngyuán, dànshì hái méi juédìng.", "translations": { "en": "I’d like to go to a nearby park, but I haven’t decided yet.", "fr": "J’aimerais aller dans un parc à proximité, mais je n’ai pas encore décidé.", "ar": "أريد الذهاب إلى حديقة قريبة، لكنني لم أقرر بعد." } },
+      { "speaker": "friendA", "zh": "我们可以一起选一个地方。", "pinyin": "Wǒmen kěyǐ yìqǐ xuǎn yí ge dìfang.", "translations": { "en": "We can choose a place together.", "fr": "Nous pouvons choisir un endroit ensemble.", "ar": "يمكننا اختيار مكان معًا." } },
+      { "speaker": "friendB", "zh": "好，吃完饭以后我们再决定。", "pinyin": "Hǎo, chī wán fàn yǐhòu wǒmen zài juédìng.", "translations": { "en": "Good. We can decide after we eat.", "fr": "D’accord. Nous déciderons après le repas.", "ar": "حسنًا، لنقرر بعد تناول الطعام." } }
+    ],
+    "keyVocabulary": [
+      { "hanzi": "附近", "pinyin": "fùjìn", "translations": { "en": "nearby", "fr": "à proximité", "ar": "بالقرب" } },
+      { "hanzi": "决定", "pinyin": "juédìng", "translations": { "en": "to decide", "fr": "décider", "ar": "يقرر" } },
+      { "hanzi": "选择", "pinyin": "xuǎnzé", "translations": { "en": "to choose; choice", "fr": "choisir; choix", "ar": "يختار؛ اختيار" } },
+      { "hanzi": "一起", "pinyin": "yìqǐ", "translations": { "en": "together", "fr": "ensemble", "ar": "معًا" } }
+    ],
+    "comprehension": {
+      "question": { "en": "When will the friends decide where to go?", "fr": "Quand les amis décideront-ils où aller ?", "ar": "متى سيقرر الصديقان إلى أين يذهبان؟" },
+      "choices": [
+        { "translations": { "en": "After eating", "fr": "Après le repas", "ar": "بعد تناول الطعام" }, "correct": true },
+        { "translations": { "en": "Before breakfast", "fr": "Avant le petit-déjeuner", "ar": "قبل الإفطار" }, "correct": false },
+        { "translations": { "en": "Next month", "fr": "Le mois prochain", "ar": "الشهر القادم" }, "correct": false }
+      ]
+    },
+    "sentenceBuilder": {
+      "instruction": { "en": "Build: “We can choose a place together.”", "fr": "Construisez : « Nous pouvons choisir un endroit ensemble. »", "ar": "رتّب الكلمات لتكوين: «يمكننا اختيار مكان معًا»." },
+      "tokens": ["我们", "可以", "一起", "选择", "地方", "。"],
+      "answerZh": "我们可以一起选择地方。",
+      "pinyin": "Wǒmen kěyǐ yìqǐ xuǎnzé dìfang.",
+      "translations": { "en": "We can choose a place together.", "fr": "Nous pouvons choisir un endroit ensemble.", "ar": "يمكننا اختيار مكان معًا." }
+    }
   }
 ]

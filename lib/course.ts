@@ -23,6 +23,17 @@ export type CourseUnit = {
 };
 
 export type LessonAvailability = "locked" | "available" | "complete";
+export const LESSON_PASS_THRESHOLD = 0.6;
+
+export function lessonPassed(score: number, total: number): boolean {
+  return Number.isFinite(score) && Number.isFinite(total)
+    && total > 0 && score >= 0 && score <= total
+    && score / total >= LESSON_PASS_THRESHOLD;
+}
+
+export function isLessonComplete(progress?: LessonCompletion): boolean {
+  return Boolean(progress && lessonPassed(progress.score ?? Number.NaN, progress.total ?? Number.NaN));
+}
 
 export function buildCourse(level: number, words: Word[]): CourseUnit[] {
   const levelWords = words
@@ -64,8 +75,8 @@ export function lessonAvailability(
   const lesson = unit.lessons[lessonIndex];
   if (!lesson) return "locked";
   if (!unitUnlocked) return "locked";
-  if (progress[lesson.id]) return "complete";
-  if (lessonIndex === 0 || progress[unit.lessons[lessonIndex - 1].id]) return "available";
+  if (isLessonComplete(progress[lesson.id])) return "complete";
+  if (lessonIndex === 0 || isLessonComplete(progress[unit.lessons[lessonIndex - 1].id])) return "available";
   return "locked";
 }
 
@@ -75,7 +86,7 @@ export function assessmentUnlocked(
   progress: Record<string, LessonCompletion>,
 ): boolean {
   return unitUnlocked && unit.lessons.length > 0
-    && unit.lessons.every(lesson => Boolean(progress[lesson.id]));
+    && unit.lessons.every(lesson => isLessonComplete(progress[lesson.id]));
 }
 
 export function nextRecommendedLesson(
