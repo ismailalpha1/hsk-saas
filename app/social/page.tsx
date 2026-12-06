@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Header from "@/components/Header";
+import LoadingScreen from "@/components/LoadingScreen";
 import { T } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
@@ -305,7 +306,7 @@ export default function Social() {
   };
 
 
-  if (!ready || !socialReady) return <main className="loading-screen" aria-live="polite">…</main>;
+  if (!ready || !socialReady) return <LoadingScreen />;
   const league = friends.filter(friend => friend.league_opt_in)
     .sort((a, b) => b.weekly_xp - a.weekly_xp);
   const friendList = friends.filter(friend => !friend.is_self);

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
+import LoadingScreen from "@/components/LoadingScreen";
 import { T } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import {
@@ -52,7 +53,7 @@ export default function Journey() {
     router.push(`/quiz?assessment=${encodeURIComponent(`${unitId}-assessment`)}&level=${level}&count=${count}`);
   };
 
-  if (!ready) return <main className="loading-screen" aria-live="polite">…</main>;
+  if (!ready) return <LoadingScreen />;
   return (
     <>
       <Header s={s} />

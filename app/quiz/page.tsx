@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Header from "@/components/Header";
+import LoadingScreen from "@/components/LoadingScreen";
 import { T } from "@/lib/i18n";
 import { QuizMode, useApp } from "@/lib/store";
 import { assessmentUnlocked, buildCourse, lessonAvailability, lessonPassed } from "@/lib/course";
@@ -331,7 +332,7 @@ export default function Quiz() {
     ? currentLessonEntry.unit.lessons[currentLessonEntry.lessonIndex + 1]
     : undefined;
 
-  if (!ready) return <main className="loading-screen" aria-live="polite">…</main>;
+  if (!ready) return <LoadingScreen />;
   return (
     <>
       <Header s={s} />

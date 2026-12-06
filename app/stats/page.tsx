@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
+import LoadingScreen from "@/components/LoadingScreen";
 import { T } from "@/lib/i18n";
 import { isDue, isMastered } from "@/lib/srs";
 import { useApp } from "@/lib/store";
@@ -65,7 +66,7 @@ export default function Statistics() {
     };
   }, [allWords, s.cards, s.activity, s.history, s.lang, s.level]);
 
-  if (!ready) return <main className="loading-screen" aria-live="polite">…</main>;
+  if (!ready) return <LoadingScreen />;
   return (
     <>
       <Header s={s} />

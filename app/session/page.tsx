@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
+import LoadingScreen from "@/components/LoadingScreen";
 import { T } from "@/lib/i18n";
 import { getDailyTargets, SESSION_DURATIONS, SESSION_PLANS } from "@/lib/daily-session";
 import type { SessionDuration } from "@/lib/daily-session";
@@ -81,7 +82,7 @@ export default function DailySession() {
   ];
   const estimatedTotal = plan.times.reduce((sum, minutes) => sum + minutes, 0);
 
-  if (!ready) return <main className="loading-screen" aria-live="polite">…</main>;
+  if (!ready) return <LoadingScreen />;
   return (
     <>
       <Header s={s} />

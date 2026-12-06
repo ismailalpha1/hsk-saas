@@ -50,6 +50,7 @@ export default function Header({ s }: { s: State }) {
   const navLinks = [
     ["/dashboard", t.dashboard],
     ["/dialogues", t.dialogues],
+    ["/speaking", t.speaking],
     ["/session", t.startSession],
     ["/journey", t.journey],
     ["/stats", t.statistics],

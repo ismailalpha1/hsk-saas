@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Header from "@/components/Header";
+import LoadingScreen from "@/components/LoadingScreen";
 import { T } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import type { Lang } from "@/lib/words";
@@ -50,7 +51,7 @@ export default function DialoguesPage() {
     ? dialogues
     : dialogues.filter(dialogue => dialogue.level === level);
 
-  if (!ready) return <main className="loading-screen" aria-live="polite">…</main>;
+  if (!ready) return <LoadingScreen />;
 
   return (
     <>

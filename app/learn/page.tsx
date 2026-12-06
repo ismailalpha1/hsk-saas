@@ -8,6 +8,7 @@ import { useApp } from "@/lib/store";
 import { buildCourse, lessonAvailability } from "@/lib/course";
 import { loadWords, speak, Word } from "@/lib/words";
 import { BrandIcon } from "@/components/BrandAsset";
+import LoadingScreen from "@/components/LoadingScreen";
 
 const ratings: Recall[] = ["again", "hard", "good", "easy"];
 const SESSION_MINUTES = [5, 15, 30];
@@ -159,7 +160,7 @@ export default function Learn() {
     recordStudySeconds(minutes * 60 - remainingSeconds);
   }, [finished, minutes, remainingSeconds, recordStudySeconds]);
 
-  if (!ready) return <main className="loading-screen" aria-live="polite">…</main>;
+  if (!ready) return <LoadingScreen />;
   return (
     <>
       <Header s={s} />

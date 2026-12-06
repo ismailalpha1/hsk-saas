@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Header from "@/components/Header";
+import LoadingScreen from "@/components/LoadingScreen";
 import { T } from "@/lib/i18n";
 import { isMastered } from "@/lib/srs";
 import { useApp } from "@/lib/store";
@@ -48,7 +49,7 @@ export default function Vocabulary() {
   }, [words, query, favoriteOnly, s.favorites]);
   const results = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
-  if (!ready) return <main className="loading-screen" aria-live="polite">…</main>;
+  if (!ready) return <LoadingScreen />;
   return (
     <>
       <Header s={s} />

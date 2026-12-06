@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import Header from "@/components/Header";
+import LoadingScreen from "@/components/LoadingScreen";
 import { T } from "@/lib/i18n";
 import { isLessonComplete } from "@/lib/course";
 import { isMastered } from "@/lib/srs";
@@ -61,7 +62,7 @@ export default function Profile() {
     };
   }, [s.cards, s.history, s.lessonProgress, words]);
 
-  if (!ready) return <main className="loading-screen" aria-live="polite">…</main>;
+  if (!ready) return <LoadingScreen />;
   const displayName = typeof user?.user_metadata?.full_name === "string"
     ? user.user_metadata.full_name
     : typeof user?.user_metadata?.name === "string" ? user.user_metadata.name : "";

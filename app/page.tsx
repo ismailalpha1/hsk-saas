@@ -2,6 +2,7 @@ import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import LeadCaptureForm from "@/components/LeadCaptureForm";
 import LandingAccountLinks from "@/components/LandingAccountLinks";
+import LandingNavigation from "@/components/LandingNavigation";
 import { BrandIcon, BrandLogo } from "@/components/BrandAsset";
 
 export const dynamic = "force-dynamic";
@@ -12,13 +13,7 @@ export default function Home() {
     <div className="marketing-shell">
       <header className="landing-header">
         <BrandLogo href="/" label="Xuevia home" />
-        <nav className="landing-nav" aria-label="Main navigation">
-          <a href="#about">About</a>
-          <a href="#plans">Plans</a>
-          <a href="#roadmap">Learning roadmap</a>
-          <a href="#starter-pack">Starter Pack</a>
-          <a href="#contact">Contact</a>
-        </nav>
+        <LandingNavigation />
         <div className="landing-actions">
           <ThemeToggle
             lightLabel="Light"
@@ -182,8 +177,20 @@ export default function Home() {
       </main>
 
       <footer className="landing-footer">
-        <BrandLogo href="/" label="Xuevia home" />
-        <span>A clearer path to real-life Chinese.</span>
+        <div className="landing-footer-brand">
+          <BrandLogo href="/" label="Xuevia home" />
+          <span>A clearer path to real-life Chinese.</span>
+        </div>
+        <nav className="landing-footer-links" aria-label="Footer links">
+          <a href="#about">About</a>
+          <a href="#plans">Plans</a>
+          <a href="#roadmap">Learning roadmap</a>
+          <Link href="/dialogues">Dialogues</Link>
+          <a href="#contact">Contact</a>
+        </nav>
+        <small className="landing-copyright">
+          &copy; {new Date().getFullYear()} Xuevia. All rights reserved.
+        </small>
       </footer>
     </div>
   );

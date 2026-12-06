@@ -6,6 +6,7 @@ import { T } from "@/lib/i18n";
 import { isDue, isMastered } from "@/lib/srs";
 import { loadWords, Word } from "@/lib/words";
 import Header from "@/components/Header";
+import LoadingScreen from "@/components/LoadingScreen";
 import Onboarding from "@/components/Onboarding";
 import { assessmentUnlocked, buildCourse, nextRecommendedLesson } from "@/lib/course";
 
@@ -56,9 +57,9 @@ export default function Dashboard() {
   const learnerLevel = Math.floor(s.xp / 100) + 1;
   const rank = t.ranks[Math.min(learnerLevel - 1, t.ranks.length - 1)];
 
-  if (!ready) return <main className="loading-screen" aria-live="polite">…</main>;
+  if (!ready) return <LoadingScreen />;
   if (!s.onboardingComplete) {
-    if (!Object.keys(wordsByLevel).length && !error) return <main className="loading-screen" aria-live="polite">…</main>;
+    if (!Object.keys(wordsByLevel).length && !error) return <LoadingScreen />;
     const availableWords = Object.fromEntries(LEVELS.map(level => [level, wordsByLevel[level]?.length ?? 0]));
     return <>
       <Header s={s} />

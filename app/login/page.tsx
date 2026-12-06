@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import { T } from "@/lib/i18n";
 import { BrandIcon } from "@/components/BrandAsset";
+import LoadingScreen from "@/components/LoadingScreen";
 import { useApp } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 import { getSafeRedirectPath } from "@/lib/auth-redirect";
@@ -135,7 +136,7 @@ export default function Login() {
   const getPostAuthDestination = () =>
     getSafeRedirectPath(new URLSearchParams(window.location.search).get("next"));
 
-  if (!ready || checkingAccount) return <main className="loading-screen" aria-live="polite">…</main>;
+  if (!ready || checkingAccount) return <LoadingScreen />;
   return (
     <>
       <Header s={s} />

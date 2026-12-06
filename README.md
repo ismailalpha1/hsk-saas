@@ -16,6 +16,8 @@ The public homepage at `/` is available without an account. All other applicatio
 
 Word audio currently uses browser speech synthesis when no recorded audio URL exists. There is no Vapi/OpenAI conversation integration or microphone-based pronunciation assessment in this repository.
 
+The protected `/speaking` page offers eleven guided sentences across everyday situations, drawn from existing dialogues. It uses browser speech recognition when available; the learner must check an explicit consent box and allow the browser's microphone permission first. Audio is processed by the browser's speech service, which may send it to its provider. Xuevia does not upload or persist audio or transcripts, but browser/provider processing and retention are governed by their own policies and are not controlled or verified by Xuevia. Exercise completion is held in page memory only. Transcript matching can give limited wording and vocabulary feedback; it does not score tones or pronunciation.
+
 ## Enable accounts + cloud progress
 1. Run `supabase/schema.sql` in the Supabase SQL editor. For an existing installation, run `supabase/phase1.sql` to add review statistics and personal vocabulary.
 2. Run `supabase/social.sql` after the base schema. It adds opt-in username discovery, friend requests, private weekly leagues, and server-recorded review/quiz XP.
