@@ -3,12 +3,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSafeRedirectPath } from "@/lib/auth-redirect";
 
 export async function GET(request: NextRequest) {
+  const providerError = request.nextUrl.searchParams.get("error");
   const code = request.nextUrl.searchParams.get("code");
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+  if (providerError) {
+    return redirectToLogin(request, "provider");
+  }
   if (!code || !supabaseUrl || !supabaseKey) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return redirectToLogin(request, "callback");
   }
 
   const destination = getSafeRedirectPath(request.nextUrl.searchParams.get("next"));
@@ -26,7 +30,19 @@ export async function GET(request: NextRequest) {
 
   if (error) {
     console.error("Could not complete the Supabase auth callback.", error);
-    return NextResponse.redirect(new URL("/login?authError=callback", request.url));
+    return redirectToLogin(request, "exchange");
   }
   return response;
+}
+
+function redirectToLogin(request: NextRequest, authError: "provider" | "callback" | "exchange") {
+  const loginUrl = request.nextUrl.clone();
+  loginUrl.pathname = "/login";
+  loginUrl.search = "";
+  loginUrl.searchParams.set("authError", authError);
+  loginUrl.searchParams.set(
+    "next",
+    getSafeRedirectPath(request.nextUrl.searchParams.get("next")),
+  );
+  return NextResponse.redirect(loginUrl);
 }

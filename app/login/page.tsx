@@ -48,6 +48,21 @@ export default function Login() {
     };
   }, [t.error]);
 
+  useEffect(() => {
+    const authError = new URLSearchParams(window.location.search).get("authError");
+    const errorMessage = authError === "provider"
+      ? t.googleAuthorizationFailed
+      : authError === "exchange"
+        ? t.googleSessionFailed
+        : authError === "callback"
+          ? t.supabaseCallbackError
+          : null;
+    if (errorMessage) {
+      setFailed(true);
+      setMessage(errorMessage);
+    }
+  }, [t.googleAuthorizationFailed, t.googleSessionFailed, t.supabaseCallbackError]);
+
   const submitCredentials = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage("");
