@@ -7,7 +7,7 @@ import { T } from "@/lib/i18n";
 import { QuizMode, useApp } from "@/lib/store";
 import { assessmentUnlocked, buildCourse, lessonAvailability, lessonPassed } from "@/lib/course";
 import { loadWords, speak, Word } from "@/lib/words";
-import { pinyinDistractors, sentenceTokens } from "@/lib/quiz";
+import { canAutoStartQuiz, pinyinDistractors, sentenceTokens } from "@/lib/quiz";
 import sentencePractice from "@/data/sentence-practice.json";
 
 type Question = {
@@ -248,10 +248,16 @@ export default function Quiz() {
   }, [assessmentId, courseLessonId, words, s.level, s.lang, s.xp, s.lessonProgress, useStarterSentence, t.locked]);
 
   useEffect(() => {
-    if (!autoStartReady || !autoStart || !words.length) return;
+    if (!autoStart) return;
+    if (!canAutoStartQuiz({
+      storeReady: ready,
+      routeReady: autoStartReady,
+      wordsLoaded: words.length > 0,
+      hasRequest: true,
+    })) return;
     start(autoStart.mode, autoStart.count, autoStart.step, autoStart.challengeId);
     setAutoStart(null);
-  }, [autoStart, autoStartReady, start, words]);
+  }, [autoStart, autoStartReady, ready, start, words]);
 
   const submit = () => {
     if (!question || submitted) return;

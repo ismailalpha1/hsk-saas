@@ -1,5 +1,14 @@
 const TONE_GROUPS = ["āáǎà", "ēéěè", "īíǐì", "ōóǒò", "ūúǔù", "ǖǘǚǜ"];
 
+export function canAutoStartQuiz(state: {
+  storeReady: boolean;
+  routeReady: boolean;
+  wordsLoaded: boolean;
+  hasRequest: boolean;
+}): boolean {
+  return state.storeReady && state.routeReady && state.wordsLoaded && state.hasRequest;
+}
+
 export function pinyinDistractors(target: string, alternatives: string[]): string[] {
   const chars = Array.from(target);
   const tonePositions = chars.flatMap((char, index) => {
