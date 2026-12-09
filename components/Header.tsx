@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { T } from "@/lib/i18n";
 import { State } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
@@ -10,9 +10,12 @@ import { BrandLogo } from "@/components/BrandAsset";
 export default function Header({ s }: { s: State }) {
   const t = T[s.lang];
   const pathname = usePathname();
+  const router = useRouter();
   const [signedIn, setSignedIn] = useState(false);
   const [accountStatusError, setAccountStatusError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
   useEffect(() => {
     if (!supabase) return;
     let active = true;
@@ -47,6 +50,25 @@ export default function Header({ s }: { s: State }) {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
+  const signOut = async () => {
+    if (!supabase || signingOut) return;
+    setSigningOut(true);
+    setSignOutError("");
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setSignedIn(false);
+      setMenuOpen(false);
+      router.replace("/login");
+      router.refresh();
+    } catch (error) {
+      console.error("Could not sign out from the sidebar.", error);
+      setSignOutError(t.signOutError);
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
   const navLinks = [
     ["/dashboard", t.dashboard],
     ["/dialogues", t.dialogues],
@@ -77,6 +99,11 @@ export default function Header({ s }: { s: State }) {
           {navLinks.map(([href, label]) => <Link key={href} href={href}
             aria-current={pathname === href ? "page" : undefined}
             onClick={() => setMenuOpen(false)}>{label}</Link>)}
+          {signedIn && <button className="sidebar-signout" type="button"
+            onClick={() => void signOut()} disabled={signingOut}>
+            {signingOut ? `${t.signOut}…` : t.signOut}
+          </button>}
+          {signOutError && <p className="sidebar-signout-error" role="alert">{signOutError}</p>}
         </nav>
         <div className="header-stats" aria-label={`${s.streak} day streak, ${s.xp} XP`}>
           <div className="sidebar-progress">

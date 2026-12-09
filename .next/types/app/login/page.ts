@@ -1,8 +1,8 @@
-// File: H:\portfolio2026-2027\SideProjects\hsk-saas-v1.0.0\hsk-saas\app\profile\page.tsx
-import * as entry from '../../../../app/profile/page.js'
+// File: H:\portfolio2026-2027\SideProjects\hsk-saas-v1.0.0\hsk-saas\app\login\page.tsx
+import * as entry from '../../../../app/login/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
-type TEntry = typeof import('../../../../app/profile/page.js')
+type TEntry = typeof import('../../../../app/login/page.js')
 
 // Check that the entry is a valid entry
 checkFields<Diff<{

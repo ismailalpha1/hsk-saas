@@ -74,8 +74,8 @@ export function lessonAvailability(
 ): LessonAvailability {
   const lesson = unit.lessons[lessonIndex];
   if (!lesson) return "locked";
-  if (!unitUnlocked) return "locked";
   if (isLessonComplete(progress[lesson.id])) return "complete";
+  if (!unitUnlocked) return "locked";
   if (lessonIndex === 0 || isLessonComplete(progress[unit.lessons[lessonIndex - 1].id])) return "available";
   return "locked";
 }

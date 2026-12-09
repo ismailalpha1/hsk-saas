@@ -6,6 +6,8 @@ import LoadingScreen from "@/components/LoadingScreen";
 import { T } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
+import { errorText } from "@/lib/error-message";
+import { friendRequestErrorText } from "@/lib/social-error";
 
 type SocialProfile = {
   username: string | null;
@@ -135,7 +137,7 @@ export default function Social() {
   useEffect(() => {
     let active = true;
     void refresh().catch(reason => {
-      if (active) setError(`${t.error} ${String(reason)}`);
+      if (active) setError(`${t.error} ${errorText(reason)}`);
     }).finally(() => { if (active) setSocialReady(true); });
     return () => { active = false; };
   }, [refresh, t.error]);
@@ -157,7 +159,7 @@ export default function Social() {
       setMessage(t.profileSaved);
       await refresh();
     } catch (reason) {
-      setError(String(reason));
+      setError(errorText(reason));
     } finally {
       setBusy(false);
     }
@@ -178,7 +180,7 @@ export default function Social() {
       setMessage(t.friendRequestSent);
       await refresh();
     } catch (reason) {
-      setError(String(reason));
+      setError(friendRequestErrorText(reason, t.friendUsernameNotFound));
     } finally {
       setBusy(false);
     }
@@ -198,7 +200,7 @@ export default function Social() {
       setMessage(accept ? t.friendAdded : t.requestDeclined);
       await refresh();
     } catch (reason) {
-      setError(String(reason));
+      setError(errorText(reason));
     } finally {
       setBusy(false);
     }
@@ -218,7 +220,7 @@ export default function Social() {
       setMessage(t.challengeCreated);
       await refresh();
     } catch (reason) {
-      setError(String(reason));
+      setError(errorText(reason));
     } finally {
       setBusy(false);
     }
@@ -236,7 +238,7 @@ export default function Social() {
       if (responseError) throw responseError;
       await refresh();
     } catch (reason) {
-      setError(String(reason));
+      setError(errorText(reason));
     } finally {
       setBusy(false);
     }
@@ -256,7 +258,7 @@ export default function Social() {
       setMessage(created ? `${t.groupCreated} ${t.inviteCode}: ${created.invite_code}` : t.groupCreated);
       await refresh();
     } catch (reason) {
-      setError(String(reason));
+      setError(errorText(reason));
     } finally {
       setBusy(false);
     }
@@ -275,7 +277,7 @@ export default function Social() {
       setMessage(t.groupJoined);
       await refresh();
     } catch (reason) {
-      setError(String(reason));
+      setError(errorText(reason));
     } finally {
       setBusy(false);
     }
@@ -299,7 +301,7 @@ export default function Social() {
       setMessage(t.groupChallengeCreated);
       await refresh();
     } catch (reason) {
-      setError(String(reason));
+      setError(errorText(reason));
     } finally {
       setBusy(false);
     }

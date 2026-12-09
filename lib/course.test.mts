@@ -46,6 +46,12 @@ test("lessons and unit assessments unlock only after prerequisite completion", (
   assert.equal(lessonAvailability(unit, 0, true, progress), "available");
   assert.equal(lessonAvailability(unit, 1, true, progress), "locked");
   assert.equal(assessmentUnlocked(unit, true, progress), false);
+  const completedFirstLesson = {
+    [unit.lessons[0].id]: { completedAt: 1, score: 3, total: 5 },
+  };
+  assert.equal(lessonAvailability(unit, 0, false, completedFirstLesson), "complete");
+  assert.equal(lessonAvailability(unit, 1, false, completedFirstLesson), "locked");
+
   progress[unit.lessons[0].id] = { completedAt: 1, score: 2, total: 5 };
   assert.equal(lessonAvailability(unit, 0, true, progress), "available");
   assert.equal(lessonAvailability(unit, 1, true, progress), "locked");
@@ -56,7 +62,7 @@ test("lessons and unit assessments unlock only after prerequisite completion", (
   }
   assert.equal(assessmentUnlocked(unit, true, progress), true);
   assert.equal(lessonAvailability(unit, 0, true, progress), "complete");
-  assert.equal(lessonAvailability(unit, 0, false, progress), "locked");
+  assert.equal(lessonAvailability(unit, 0, false, progress), "complete");
 });
 
 test("recommended lesson stops at locked units and advances after assessment", () => {
