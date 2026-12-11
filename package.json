@@ -5,7 +5,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test lib/srs.test.mts lib/quiz.test.mts lib/daily-session.test.mts lib/course.test.mts lib/entitlements.test.mts lib/dialogues.test.mts lib/speaking.test.mts lib/social-error.test.mts lib/sentence-practice.test.mts lib/error-message.test.mts lib/email-marketing.test.mts lib/auth-redirect.test.mts",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test lib/srs.test.mts lib/quiz.test.mts lib/daily-session.test.mts lib/course.test.mts lib/entitlements.test.mts lib/dialogues.test.mts lib/speaking.test.mts lib/social-error.test.mts lib/sentence-practice.test.mts lib/error-message.test.mts lib/email-marketing.test.mts lib/auth-redirect.test.mts lib/seo.test.mts",
     "seed": "node --env-file=.env.local scripts/seed.mjs"
   },
   "dependencies": {

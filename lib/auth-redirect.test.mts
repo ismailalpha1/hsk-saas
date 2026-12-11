@@ -12,10 +12,16 @@ test("safe redirect paths reject external destinations", () => {
   assert.equal(getSafeRedirectPath(null), "/dashboard");
 });
 
-test("the homepage stays public while app pages require authentication", () => {
+test("the homepage and published learning resources stay public", () => {
   assert.equal(isPublicPagePath("/"), true);
   assert.equal(isPublicPagePath("/login"), true);
+  assert.equal(isPublicPagePath("/dialogues"), true);
+  assert.equal(isPublicPagePath("/unsubscribe"), true);
+  assert.equal(isPublicPagePath("/auth/callback"), true);
+  assert.equal(isPublicPagePath("/robots.txt"), true);
+  assert.equal(isPublicPagePath("/sitemap.xml"), true);
   assert.equal(isPublicPagePath("/dashboard"), false);
+  assert.equal(isPublicPagePath("/profile"), false);
 });
 
 test("public assets bypass page authentication", () => {

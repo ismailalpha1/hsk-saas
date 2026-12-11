@@ -4,13 +4,27 @@ import LeadCaptureForm from "@/components/LeadCaptureForm";
 import LandingAccountLinks from "@/components/LandingAccountLinks";
 import LandingNavigation from "@/components/LandingNavigation";
 import { BrandIcon, BrandLogo } from "@/components/BrandAsset";
+import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+const homeTitle = "Learn Chinese Online | Xuevia – Your Path to Real-Life Chinese";
+const homeDescription =
+  "Learn Chinese with structured HSK vocabulary, practical dialogues, flashcards, quizzes and personalized learning tools. Start learning with Xuevia.";
+
+export const metadata: Metadata = {
+  ...createPageMetadata({
+    title: homeTitle,
+    description: homeDescription,
+    path: "/",
+  }),
+  title: { absolute: homeTitle },
+};
 
 export default function Home() {
   const leadCaptureEnabled = process.env.XUEVIA_MARKETING_CAPTURE_ENABLED === "true";
   return (
     <div className="marketing-shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="landing-header">
         <BrandLogo href="/" label="Xuevia home" />
         <LandingNavigation />
@@ -31,7 +45,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="landing-main">
+      <main className="landing-main" id="main-content">
         <section className="landing-hero">
           <div className="landing-hero-copy">
             <p className="eyebrow">A clearer path to real-life Chinese.</p>

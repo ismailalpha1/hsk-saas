@@ -9,7 +9,7 @@ export async function middleware(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey) {
-    return redirectToLogin(request);
+    return markNoIndex(redirectToLogin(request));
   }
 
   let response = NextResponse.next({ request });
@@ -26,7 +26,8 @@ export async function middleware(request: NextRequest) {
   const { data: { user }, error } = await supabase.auth.getUser();
 
   if (error) console.error("Could not verify the current Supabase user.", error);
-  if (!user) return redirectToLogin(request);
+  if (!user) return markNoIndex(redirectToLogin(request));
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 
@@ -36,6 +37,11 @@ function redirectToLogin(request: NextRequest) {
   loginUrl.search = "";
   loginUrl.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
   return NextResponse.redirect(loginUrl);
+}
+
+function markNoIndex(response: NextResponse) {
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
 }
 
 export const config = {

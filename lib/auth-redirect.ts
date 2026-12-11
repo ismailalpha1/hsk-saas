@@ -12,7 +12,13 @@ export function getSafeRedirectPath(path: string | null): string {
 }
 
 export function isPublicPagePath(pathname: string): boolean {
-  return pathname === "/" || pathname === "/login" || pathname === "/auth/callback";
+  return pathname === "/"
+    || pathname === "/login"
+    || pathname === "/auth/callback"
+    || pathname === "/dialogues"
+    || pathname === "/unsubscribe"
+    || pathname === "/robots.txt"
+    || pathname === "/sitemap.xml";
 }
 
 export function isPublicAssetPath(pathname: string): boolean {

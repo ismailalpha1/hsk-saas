@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Header from "@/components/Header";
-import LoadingScreen from "@/components/LoadingScreen";
 import { T } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import type { Lang } from "@/lib/words";
@@ -51,7 +50,47 @@ export default function DialoguesPage() {
     ? dialogues
     : dialogues.filter(dialogue => dialogue.level === level);
 
-  if (!ready) return <LoadingScreen />;
+  if (!ready) {
+    return (
+      <main className="page-shell">
+        <header className="page-intro compact-intro">
+          <p className="eyebrow">Free Chinese learning resource</p>
+          <h1>{t.dialoguesTitle}</h1>
+          <p className="muted">
+            Explore 15 HSK 1–3 conversations with pinyin, translations, key vocabulary, comprehension questions,
+            and sentence-building practice.
+          </p>
+        </header>
+        <div className="dialogue-list">
+          {dialogues.map(dialogue => (
+            <article className="panel dialogue-card" key={dialogue.id}>
+              <header className="dialogue-summary">
+                <span className="dialogue-title-copy">
+                  <span className="eyebrow">HSK {dialogue.level}</span>
+                  <h2>{dialogue.title.en}</h2>
+                  <small>{dialogue.situation.en}</small>
+                </span>
+              </header>
+              <div className="dialogue-content">
+                <p className="muted dialogue-context">{dialogue.context.en}</p>
+                <section className="dialogue-transcript" aria-label={dialogue.situation.en}>
+                  {dialogue.lines.map((line, index) => (
+                    <article className="dialogue-line" key={`${dialogue.id}-${index}`}>
+                      <div className="dialogue-line-copy">
+                        <p className="dialogue-hanzi" lang="zh" dir="ltr">{line.zh}</p>
+                        <p className="dialogue-pinyin" lang="zh-Latn" dir="ltr">{line.pinyin}</p>
+                        <p className="dialogue-translation" lang="en" dir="ltr">{line.translations.en}</p>
+                      </div>
+                    </article>
+                  ))}
+                </section>
+              </div>
+            </article>
+          ))}
+        </div>
+      </main>
+    );
+  }
 
   return (
     <>
@@ -59,7 +98,7 @@ export default function DialoguesPage() {
       <main className="page-shell">
         <header className="page-intro compact-intro">
           <p className="eyebrow">{t.dialogues}</p>
-          <h1>{t.dialogues}</h1>
+          <h1>{t.dialoguesTitle}</h1>
           <p className="muted">{t.dialoguesIntro}</p>
         </header>
 
