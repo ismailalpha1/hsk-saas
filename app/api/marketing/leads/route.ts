@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isIP } from "node:net";
 import { isMarketingLocale, isMarketingOptIn, normalizeLeadEmail } from "@/lib/email-marketing";
 import {
   createEmailMarketingAdminClient,
@@ -56,7 +57,8 @@ export async function POST(request: NextRequest) {
 
   try {
     const supabase = createEmailMarketingAdminClient();
-    if (!request.ip) {
+    const ip = process.env.VERCEL === "1" ? request.headers.get("x-vercel-forwarded-for") : null;
+    if (!ip || !isIP(ip)) {
       return response({ error: "Lead capture is not available from this network." }, 503);
     }
     const now = Date.now();
@@ -65,7 +67,7 @@ export async function POST(request: NextRequest) {
     const { data: allowed, error: rateLimitError } = await supabase.rpc(
       "consume_email_marketing_lead_rate_limit",
       {
-        p_bucket_key: getLeadRateLimitBucketKey(request.ip),
+        p_bucket_key: getLeadRateLimitBucketKey(ip),
         p_window_start: windowStart,
         p_limit: 5,
       },

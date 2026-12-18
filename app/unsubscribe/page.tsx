@@ -6,14 +6,13 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export default function UnsubscribePage({
+export default async function UnsubscribePage({
   searchParams,
 }: {
-  searchParams: { token?: string; result?: string };
+  searchParams: Promise<{ token?: string; result?: string }>;
 }) {
-  const token = searchParams.token ?? "";
+  const { token = "", result } = await searchParams;
   const validToken = /^[A-Za-z0-9_-]{40,60}$/.test(token);
-  const result = searchParams.result;
   return (
     <main className="page-shell">
       <section className="panel" style={{ maxWidth: 620, margin: "10vh auto" }}>

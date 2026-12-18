@@ -7,7 +7,7 @@ import { T } from "@/lib/i18n";
 import { QuizMode, useApp } from "@/lib/store";
 import { assessmentUnlocked, buildCourse, lessonAvailability, lessonPassed } from "@/lib/course";
 import { loadWords, speak, Word } from "@/lib/words";
-import { canAutoStartQuiz, pinyinDistractors, sentenceTokens } from "@/lib/quiz";
+import { canAutoStartQuiz, distinctQuizOptions, pinyinDistractors, sentenceTokens } from "@/lib/quiz";
 import sentencePractice from "@/data/sentence-practice.json";
 
 type Question = {
@@ -40,7 +40,9 @@ const shuffle = <A,>(items: A[]) => {
 };
 
 function makeQuestion(word: Word, words: Word[], mode: QuizMode, sentence = "", prompt = ""): Question {
-  const options = mode === "sentence" ? [] : shuffle([word, ...shuffle(words.filter(item => item.id !== word.id)).slice(0, 3)]);
+  const options = mode === "meaning" || mode === "listening"
+    ? shuffle(distinctQuizOptions(word, shuffle(words), mode))
+    : [];
   const pinyinOptions = mode === "pinyin"
     ? shuffle([word.pinyin, ...pinyinDistractors(word.pinyin, words.map(item => item.pinyin))])
     : [];

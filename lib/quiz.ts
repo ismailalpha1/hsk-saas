@@ -1,4 +1,23 @@
+import type { Word } from "./words";
+
 const TONE_GROUPS = ["āáǎà", "ēéěè", "īíǐì", "ōóǒò", "ūúǔù", "ǖǘǚǜ"];
+
+export function distinctQuizOptions(word: Word, candidates: Word[], mode: "meaning" | "listening"): Word[] {
+  const options = [word];
+  for (const candidate of candidates) {
+    if (options.length === 4) break;
+    if (options.some(option => option.id === candidate.id)) continue;
+    if (mode === "listening") {
+      if (options.some(option => option.hanzi === candidate.hanzi)) continue;
+    } else {
+      const languages = ["en", "ar", "fr"] as const;
+      if (languages.some(lang => !candidate.tr[lang].trim()
+        || options.some(option => option.tr[lang].trim() === candidate.tr[lang].trim()))) continue;
+    }
+    options.push(candidate);
+  }
+  return options;
+}
 
 export function canAutoStartQuiz(state: {
   storeReady: boolean;

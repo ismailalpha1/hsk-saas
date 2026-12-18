@@ -22,6 +22,7 @@ test("the homepage and published learning resources stay public", () => {
   assert.equal(isPublicPagePath("/sitemap.xml"), true);
   assert.equal(isPublicPagePath("/dashboard"), false);
   assert.equal(isPublicPagePath("/profile"), false);
+  assert.equal(isPublicPagePath("/reset-password"), false);
 });
 
 test("public assets bypass page authentication", () => {

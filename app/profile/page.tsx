@@ -105,6 +105,13 @@ export default function Profile() {
           <article className="stat-card"><span className="stat-icon">🔥</span><p>{t.streak}</p><strong>{s.streak}</strong></article>
           <article className="stat-card"><span className="stat-icon">✦</span><p>{t.xp}</p><strong>{s.xp}</strong></article>
         </section>
+        <section className="panel health-preview" aria-labelledby="account-deletion-title">
+          <h2 id="account-deletion-title">{t.deleteAccountRequest}</h2>
+          <p className="muted">{t.deleteAccountInstructions}</p>
+          <a className="btn" href="mailto:ijalali626@gmail.com?subject=Xuevia%20account%20deletion%20request">
+            {t.deleteAccountEmail}
+          </a>
+        </section>
       </main>
     </>
   );

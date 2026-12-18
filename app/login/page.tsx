@@ -9,7 +9,7 @@ import { useApp } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 import { getSafeRedirectPath } from "@/lib/auth-redirect";
 
-type AuthMode = "login" | "register";
+type AuthMode = "login" | "register" | "recovery";
 
 export default function Login() {
   const { s, ready } = useApp();
@@ -52,6 +52,8 @@ export default function Login() {
     const authError = new URLSearchParams(window.location.search).get("authError");
     const errorMessage = authError === "provider"
       ? t.googleAuthorizationFailed
+      : authError === "recovery"
+        ? t.recoveryLinkError
       : authError === "exchange"
         ? t.googleSessionFailed
         : authError === "callback"
@@ -61,7 +63,34 @@ export default function Login() {
       setFailed(true);
       setMessage(errorMessage);
     }
-  }, [t.googleAuthorizationFailed, t.googleSessionFailed, t.supabaseCallbackError]);
+  }, [t.googleAuthorizationFailed, t.googleSessionFailed, t.supabaseCallbackError, t.recoveryLinkError]);
+
+  const submitRecovery = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setMessage("");
+    setFailed(false);
+    if (!supabase) {
+      setFailed(true);
+      setMessage(t.supabaseNotConfigured);
+      return;
+    }
+    setBusy(true);
+    try {
+      const callback = new URL("/auth/callback", window.location.origin);
+      callback.searchParams.set("next", "/reset-password");
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: callback.toString(),
+      });
+      if (error) throw error;
+      setMessage(t.recoveryEmailSent);
+    } catch (error) {
+      console.error("Could not request a password recovery email.", error instanceof Error ? error.name : "UnknownError");
+      setFailed(true);
+      setMessage(t.recoveryRequestError);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const submitCredentials = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -166,6 +195,19 @@ export default function Login() {
               <button className="btn on" onClick={() => router.push("/dashboard")}>{t.dashboard}</button>
               <button className="btn" onClick={() => void signOut()} disabled={busy}>{busy ? "…" : t.signOut}</button>
             </div>
+          </> : mode === "recovery" ? <>
+            <h1>{t.forgotPassword}</h1>
+            <p className="muted">{t.recoveryInstructions}</p>
+            <form onSubmit={submitRecovery}>
+              <label htmlFor="recovery-email">{t.email}</label>
+              <input id="recovery-email" type="email" autoComplete="email" required value={email}
+                onChange={event => setEmail(event.target.value)} />
+              <button className="btn on auth-submit" type="submit" disabled={busy}>
+                {busy ? "…" : t.sendRecoveryEmail}
+              </button>
+              <button className="btn" type="button" disabled={busy}
+                onClick={() => { setMode("login"); setMessage(""); setFailed(false); }}>{t.backToSignIn}</button>
+            </form>
           </> : <>
             <h1>{mode === "login" ? t.login : t.createAccount}</h1>
             <p className="muted">{mode === "login" ? t.signInHint : t.registerHint}</p>
@@ -187,6 +229,8 @@ export default function Login() {
               <input id="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"}
                 minLength={8} required value={password} onChange={event => setPassword(event.target.value)} />
               {mode === "register" && <small className="password-hint">{t.passwordHint}</small>}
+              {mode === "login" && <button className="text-button" type="button" disabled={busy}
+                onClick={() => { setMode("recovery"); setMessage(""); setFailed(false); }}>{t.forgotPassword}</button>}
               <button className="btn on auth-submit" type="submit" disabled={busy}>
                 {busy ? "…" : mode === "login" ? t.login : t.createAccount}
               </button>

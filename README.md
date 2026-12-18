@@ -19,6 +19,10 @@ Word audio currently uses browser speech synthesis when no recorded audio URL ex
 The protected `/speaking` page offers eleven guided sentences across everyday situations, drawn from existing dialogues. It uses browser speech recognition when available; the learner must check an explicit consent box and allow the browser's microphone permission first. Audio is processed by the browser's speech service, which may send it to its provider. Xuevia does not upload or persist audio or transcripts, but browser/provider processing and retention are governed by their own policies and are not controlled or verified by Xuevia. Exercise completion is held in page memory only. Transcript matching can give limited wording and vocabulary feedback; it does not score tones or pronunciation.
 
 ## Enable accounts + cloud progress
+For an existing deployment, do not run migrations or the seed script without a
+reviewed plan and backup. The seed assigns vocabulary IDs by row position;
+reordering or inserting rows can associate existing progress with different words.
+
 1. Run `supabase/schema.sql` in the Supabase SQL editor. For an existing installation, run `supabase/phase1.sql` to add review statistics and personal vocabulary.
 2. Run `supabase/social.sql` after the base schema. It adds opt-in username discovery, friend requests, private weekly leagues, and server-recorded review/quiz XP.
 3. Run `supabase/learning.sql` after the base schema and social migration. It adds per-user learning settings, lesson completion, and an idempotent review RPC.
@@ -26,6 +30,7 @@ The protected `/speaking` page offers eleven guided sentences across everyday si
 5. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`. Set `NEXT_PUBLIC_SITE_URL` to the production HTTPS origin (for example, `https://www.xuevia.app`) in Vercel's Production environment; the SEO metadata uses `https://xuevia.vercel.app` only when this value is unset. Do not set it to a preview deployment URL. Enable Email auth in Supabase; enable Google under Authentication → Providers and configure its OAuth client credentials and redirect URL.
    For hosting, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the host's environment settings for the deployment environment, then trigger a fresh build/deploy. Next.js embeds `NEXT_PUBLIC_*` values into the browser bundle at build time; adding them only to the running server or to your local `.env.local` is not sufficient. The anon/publishable key is intended for browser use with RLS; never put the service-role key or database password in a `NEXT_PUBLIC_*` variable.
 6. Set the Supabase Site URL to your production app origin and add the exact production app callback URL (`https://your-domain.example/auth/callback`) to Authentication → URL Configuration → Redirect URLs. In Google Cloud, add Supabase's provider callback (`https://<project-ref>.supabase.co/auth/v1/callback`) as the Google OAuth client's Authorized redirect URI; enter that client's ID and secret in Supabase Authentication → Providers → Google. These are different callback URLs. OAuth and email confirmation return to the app's `/auth/callback` route and then redirect to the requested internal page or `/dashboard`. Rebuild/redeploy after changing hosting environment variables.
+   Password recovery uses the same callback with `next=/reset-password`. The learner must request and open the recovery email in the same browser because this flow uses PKCE. Configure Supabase's recovery email template and allowed redirect URLs to preserve the requested callback, then verify the complete flow in staging. The reset page requires an authenticated session and can also update the password of an already signed-in account.
 7. Run `npm run seed` to load `data/words.json` into the database.
 
 ## Email marketing (provider undecided)
@@ -72,6 +77,10 @@ The shared design tokens live in `app/globals.css` and follow the Xuevia palette
 Social profiles and friend discovery start private. Users must opt in to exact-username discovery and separately opt in to the friends-only weekly league. Weekly league scores are generated from review and quiz events recorded after `social.sql` is applied; historical local XP is not imported. The dashboard's lifetime XP remains browser-local, while the social page shows server-recorded weekly XP and streak. The social page also supports 1v1 friend quizzes and invite-code-only study groups with shared review challenges.
 
 The login page supports email/password registration and login, plus Google OAuth (including Gmail accounts). Configure Google OAuth in Supabase before enabling that button in production. When someone first signs in on a browser, their local review progress and saved vocabulary are copied into their account only for words that do not already have cloud records; existing cloud progress remains authoritative.
+
+The profile page provides an email link to request account deletion. Sending an email does not delete data: an operator must verify the requester's identity and review the request before taking action. Retention periods, backup handling and deletion procedures still require an approved policy before launch.
+
+Lead capture uses Vercel's `x-vercel-forwarded-for` header for its IP-based rate limit and fails closed outside Vercel or when the address is unavailable. Any other hosting environment requires a separately verified trusted-proxy IP implementation before enabling capture.
 
 ## Add vocabulary
 Use CSV files with the header `hanzi,pinyin,level,en,ar,fr`; fields must not contain commas. Pass multiple files to combine levels before seeding:

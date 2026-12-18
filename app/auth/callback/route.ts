@@ -37,12 +37,10 @@ export async function GET(request: NextRequest) {
 
 function redirectToLogin(request: NextRequest, authError: "provider" | "callback" | "exchange") {
   const loginUrl = request.nextUrl.clone();
+  const destination = getSafeRedirectPath(request.nextUrl.searchParams.get("next"));
   loginUrl.pathname = "/login";
   loginUrl.search = "";
-  loginUrl.searchParams.set("authError", authError);
-  loginUrl.searchParams.set(
-    "next",
-    getSafeRedirectPath(request.nextUrl.searchParams.get("next")),
-  );
+  loginUrl.searchParams.set("authError", destination === "/reset-password" ? "recovery" : authError);
+  loginUrl.searchParams.set("next", destination);
   return NextResponse.redirect(loginUrl);
 }

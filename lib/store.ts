@@ -5,6 +5,7 @@ import { Card, Recall, review } from "./srs";
 import { LessonCompletion } from "./course";
 import { errorText } from "./error-message";
 import { supabase } from "./supabase";
+import { mergeVocabulary, type VocabularyRow } from "./vocabulary-sync";
 
 const KEY = "hsk-state-v1";
 export type QuizMode = "meaning" | "pinyin" | "listening" | "sentence";
@@ -172,7 +173,6 @@ type ProgressRow = {
   first_reviewed_at: string | null;
   last_reviewed_at: string | null;
 };
-type VocabularyRow = { word_id: number; is_favorite: boolean; note: string };
 type QuizRow = { id: number; mode: string; score: number; total: number; created_at: string };
 type LearningSettingsRow = {
   current_hsk_level: number;
@@ -279,12 +279,9 @@ export function useApp() {
           if (active) setSyncError(`Could not load saved vocabulary: ${vocabularyError.message}`);
         } else if (vocabularyRows?.length) {
           const remote = vocabularyRows as VocabularyRow[];
-          const remoteFavorites = remote.filter(row => row.is_favorite).map(row => row.word_id);
-          const notes = Object.fromEntries(remote.filter(row => row.note).map(row => [row.word_id, row.note]));
           restored = {
             ...restored,
-            favorites: [...new Set([...restored.favorites, ...remoteFavorites])],
-            notes: { ...restored.notes, ...notes },
+            ...mergeVocabulary(restored.favorites, restored.notes, remote),
           };
         }
         if (!vocabularyError) {
